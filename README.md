@@ -15,7 +15,7 @@ Em **Jogar**, escolha **1x1 com amigo**. Um cria a sala e manda o código, o out
 
 ## Teclas
 
-WASD anda, Shift voa na foice (Morgana) ou investe (Kael), clique ataca, Q esquiva (Morgana) ou defende enquanto estiver segurado (Kael), Espaço pula, R e F são os ataques especiais, E é a ultimate, V abre o 1x1 com amigo, P trava a câmera no mouse, L pausa, Esc abre as configurações e F11 troca a tela cheia.
+WASD anda, clique ataca, Shift esquiva (segure para voar na foice com a Morgana ou investir com o Kael), F defende enquanto estiver segurado, Espaço pula, R e Q são os ataques especiais, E é a ultimate, V abre o 1x1 com amigo, P trava a câmera no mouse, L pausa, Esc abre as configurações e F11 troca a tela cheia.
 
 ## Lançar uma versão
 

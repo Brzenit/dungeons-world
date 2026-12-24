@@ -1,13 +1,12 @@
-**Kael refeito e 1x1 contra bot**
+**Luta sem troca de porrada**
 
-- **Visual novo do Kael:** armadura fina colada no corpo, capuz, gola alta e sobretudo rasgado com forro vermelho. A voz ficou mais grossa
-- **Combos novos:** sem giro. Machadada, chute no peito, corte de baixo para cima, estocada e a Guilhotina. O combo do ar também mudou
-- **Defesa no lugar da esquiva (só o Kael):** segure **Q** e a espada segura 80% do dano, até o fôlego acabar. Levantou em cima da hora, não leva nada: clique para o contra-ataque. Clicar defendendo começa o combo da defesa
-- **Mais tanque:** vida de 15.900 para 19.800, mais dano, golpes um pouco mais lentos, e corte comum não interrompe mais o ataque dele no 1x1
-- **1x1 contra bot:** escolha enfrentar a **Morgana** ou o **Kael**, em três dificuldades. Melhor de 3, como no 1x1 com amigo. Fica em **Jogar**, na tela inicial
+- **Quem leva golpe fica preso:** não bate, não defende e não anda até a sequência acabar. Isso também tira muito efeito da tela
+- **Esquiva no Shift, para os dois:** o personagem some por um instante e volta mais longe. São **3 cargas**, e cada uma volta em **10 segundos**. É a única saída de quem está apanhando. Segurar Shift continua voando na foice (Morgana) ou investindo (Kael)
+- **Defesa no F, para os dois:** segura parte do dano, mas um combo inteiro quebra. O ataque de perto (**R**) quebra na hora
+- **Parry:** levante a defesa em cima da hora e quem bateu fica tonto por 1,5 segundo. Entrou no lugar do contra-ataque
+- **Ultimate no 1x1:** os dois veem o começo da cena com tudo travado, e depois quem vai tomar é solto com tempo para reagir. Só andar não escapa mais
+- **Teclas:** o ataque de longe saiu do F e foi para o **Q**. Quem tinha trocado teclas precisa trocar de novo
 
 Para jogar 1x1 com amigo, os dois precisam estar na mesma versão.
 
 O jogo procura versão nova quando abre e baixa sozinho. Clique em **Atualizar agora** na tela inicial ou apenas feche o jogo.
-
-Baixe o **Instalar-Dungeons-World.exe** e execute. Se o Windows disser que o aplicativo é desconhecido, clique em "Mais informações" e em "Executar assim mesmo".

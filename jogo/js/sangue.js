@@ -13,9 +13,11 @@ export const pontaDe=h=>{const r=h.infoArma?.rasto?.[0]??[.3,.99];return V(r[0],
 const ACO=C('#e6ecff');
 export const muralha=(fx,h,p,de)=>{const y=h.raiz.rotation.y,f=V(Math.sin(y),0,Math.cos(y)),o=h.raiz.position,q=o.clone().addScaledVector(f,.72).setY(1.15),l=V(f.z,0,-f.x);
  for(const s of[1,-1])riscos(fx,q,p?14:7,p?13:8,l.clone().multiplyScalar(s).add(V(0,.45,0)).addScaledVector(f,.25),ACO);brasas(fx,q,p?14:5,p?3:1.8,.2);
- fx.disco('estrela',{pos:q.clone(),raio:p?2.6:1.1,dur:p?.34:.2,chao:false,cor:ACO});fx.disco('anel',{pos:q.clone(),raio:p?2.2:.95,dur:p?.36:.24,chao:false,rot:[0,y,0],cor:ACO});fx.disco('onda',{pos:o.clone().addScaledVector(f,-.2).setY(.04),raio:p?4:1.9,dur:p?.6:.4,cor:ACO});fx.fumaca(o.clone().addScaledVector(f,-.4),p?10:4,p?2.6:1.4,'#a8989a',.4);
- if(p){corpo(fx,'domo',{pos:o.clone().setY(.1),raio:2.6,dur:.34,cresce:.25,cor:ACO});entulho(fx,o,16,1,1);fx.linhas=1.1}
+ fx.disco('estrela',{pos:q.clone(),raio:p?2.6:1.1,dur:p?.34:.2,chao:false,cor:ACO});fx.disco('anel',{pos:q.clone(),raio:p?1.5:.95,dur:p?.3:.24,chao:false,rot:[0,y,0],cor:ACO});fx.disco('onda',{pos:o.clone().addScaledVector(f,-.2).setY(.04),raio:p?3:1.7,dur:p?.5:.4,cor:ACO});fx.fumaca(o.clone().addScaledVector(f,-.4),p?10:4,p?2.6:1.4,'#a8989a',.4);
+ if(p){fx.disco('anel',{pos:q,raio:1.7,dur:.3,chao:false,rot:[0,y,0],cor:ACO});entulho(fx,o,16,1,1);fx.linhas=1.1}
  som.tom('triangle',p?2093:1480,p?1980:1320,p?.6:.18,p?.14:.08,{sobe:.002});som.tom('square',p?740:520,p?700:480,p?.22:.1,.05,{sobe:.002});som.bate(p?1.9:1);som.varre(6200,p?1800:3000,p?.3:.12,p?.24:.14,{q:2.2,sobe:.002,solta:.08})};
+// estrelinhas rodando em volta da cabeça de quem ficou tonto
+export const zonzo=(fx,h,dt)=>{h.tz=(h.tz||0)-dt;h.gz=(h.gz||0)+dt*4.4;if(h.tz>0)return;h.tz=.085;const c=h.o.head.getWorldPosition(V());for(const k of[0,2.094,4.189]){const a=h.gz+k;fx.disco('estrela',{pos:V(c.x+Math.sin(a)*.36,c.y+.26+.05*Math.sin(a*2),c.z+Math.cos(a)*.36),raio:.17,dur:.2,chao:false,cor:TONTO})}};const TONTO=C('#ffe27a');
 // as cinco feridas abrindo de uma vez
 export const hemorragia=(fx,q)=>{corpo(fx,'domo',{pos:q.clone(),raio:2.3,dur:.4,cresce:.2});for(let i=0;i<4;i++)fx.disco('risco',{pos:q.clone(),raio:1.9+Math.random()*.5,dur:.3+i*.05,chao:false,giro:i*.785+S(.2)});fx.disco('estrela',{pos:q.clone(),raio:2.2,dur:.32,chao:false});fx.disco('poca',{pos:q.clone().setY(.024),raio:1.5,dur:2.2});gotas(fx,q,46,6.5);brasas(fx,q,16,3);fx.linhas=Math.max(fx.linhas,.9);fx.escuro=.3;fx.para=Math.max(fx.para,.09)};
 export const pinga=(fx,q,n)=>gotas(fx,q,2+n,1.8);
@@ -29,6 +31,8 @@ export function sangue(fx,n,o,h){const p=h.raiz.position.clone(),yw=h.raiz.rotat
  if(n=='poeira')fx.fumaca(p,8,1.7,'#a8989a',.38);
  if(n=='pluma'){fx.fumaca(p,6,1.5,'#a8989a',.34);fx.disco('onda',{pos:p.clone().setY(.03),raio:1.6,dur:.4})}
  if(n=='arranca'){fx.disco('onda',{pos:p.clone().setY(.03),raio:2.3,dur:.45});fx.fumaca(p,10,2.2,'#a8989a',.5);entulho(fx,p,8,.5,.7);riscos(fx,meio,10,8,f.clone().negate());fx.vultos.tira(h,fx.cor,.4);fx.linhas=Math.max(fx.linhas,.5)}
+ if(n=='some_pluma'){for(const e of[0,.05,.1])fx.depois(e,()=>fx.vultos.tira(h,fx.cor,.5));fx.fumaca(meio,9,1.8,'#1c1216',.8);brasas(fx,meio,12,2.4);h.vulto=.26}
+ if(n=='volta_pluma'){fx.fumaca(meio,6,1.4,'#1c1216',.6);brasas(fx,meio,8,2)}
  if(n=='freia'){const q=frente(.9);fx.disco('talho',{pos:q.clone().setY(.032),raio:1.8,dur:1.5,giro:yw+Math.PI/2,k0:Math.random()});entulho(fx,q,14,.8);fx.fumaca(q,8,2.4,'#a8989a',.5);riscos(fx,q.setY(.2),14,8,lado)}
  if(n=='arrasta'){const q=pontaDe(h);q.y=.08;riscos(fx,q,14,8,f.clone().multiplyScalar(.6).add(V(0,.5,0)));entulho(fx,q,8,.3,.8);fx.fumaca(q,4,1.4,'#6b5a5c',.4)}
  if(n=='ergue'){const q=frente(1.5);corpo(fx,'pilar',{pos:q.clone().setY(0),raio:.6,alto:2.8,dur:.6});fx.disco('fenda',{pos:q.clone().setY(.028),raio:1.2,dur:1.3,k0:Math.random()});fx.disco('talho',{pos:q.clone().setY(.032),raio:1.6,dur:1.4,giro:yw+Math.PI/2,k0:Math.random()});entulho(fx,q,18,.7,1.2);gotas(fx,q.clone().setY(.5),14,6,V(0,1,0))}

@@ -214,3 +214,7 @@ body.kael{--roxo:#e0182f;--fundo:#7a0a18;--lil:#ffb3a8}.kael .rosto{background:l
 #numeros .def{color:#e6ecff;-webkit-text-stroke-color:#1a2140}.auras .d{color:#dfe6ff}
 .acoes .folego .carga{opacity:1;background:conic-gradient(#e6ecff calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}.acoes .pouco .carga{background:conic-gradient(#ff4a56 calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}
 [data-onde=bot] .logo{font-size:min(5vw,10vh,84px)}[data-onde=bot] .op b{font-size:min(3.4vw,7vh,54px)}
+
+/* esquiva: três cargas em cima do botão, e o anel é a próxima voltando */
+.acoes .pips{position:absolute;top:-15px;left:50%;transform:translateX(-50%);display:flex;gap:4px}.acoes .pips i{width:11px;height:8px;background:rgba(12,8,18,.75);box-shadow:0 0 0 1.5px rgba(255,255,255,.55);transform:skewX(-14deg)}.acoes .pips .ok{background:#fff;box-shadow:0 0 0 1.5px #fff,0 0 8px var(--roxo)}
+.acoes .volta .carga{opacity:1;background:conic-gradient(#fff calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}.acoes .volta{box-shadow:0 6px 16px rgba(12,4,30,.4)}.acoes .vazia svg{opacity:.35}
