@@ -2,6 +2,8 @@
    cada ataque é uma área com hora marcada, e julga() diz o que aconteceu. */
 export const ESQUIVA={livra:.40,perfeita:.42,folga:.55,seguidas:2,descanso:.75};
 // defesa: 0 nada, 1 golpe pesado saindo (vermelho), 2 suprema (azul). O número é quanto do dano ainda passa
+// (tempo do movimento: a cena está em câmera lenta ali) segundos entre a lâmina cravar no chão e a lua escura estourar: é na hora do estouro que a suprema fere
+export const ESTOURO=.1;
 export const PASSA=[1,.2,0];
 // carga da suprema, de 0 a 1: quanto cada coisa enche. Na luta ela sai cheia e volta a zero; FORCA é quanto ela bate a mais ali
 export const CARGA={golpe:.011,fim:.035,perfeita:.07,contra:.05,dor:.05,segundo:.006},FORCA=3;
@@ -28,3 +30,7 @@ export const dentro=(a,x,z,folga=0)=>{const dx=x-a.x,dz=z-a.z;if(a.forma=='roda'
 export const julga=(a,alvo,x,z)=>!dentro(a,x,z,.12)?'errou':alvo.livre>0?'livre':'acertou';
 // ao apertar a esquiva: falta pouco para o golpe e ela estava na área
 export const naHora=(a,falta,x,z)=>falta>=-.02&&falta<=ESQUIVA.perfeita&&dentro(a,x,z,ESQUIVA.folga);
+/* área de cada golpe de lâmina: alc = até onde fere (a ponta da lâmina mais o corpo de quem leva), ab = abertura para cada lado
+   em radianos (9 = em volta toda) e fr = quanto o centro fica para a frente de quem bate. Vale igual contra o boneco e no 1x1 */
+export const pega=(p,yaw,x,z,{alc=2.4,ab=1.5,fr=0},folga=0)=>{const dx=x-p.x-Math.sin(yaw)*fr,dz=z-p.z-Math.cos(yaw)*fr,l=Math.hypot(dx,dz);if(l>alc+folga)return false;if(ab>3||l<.6)return true;const a=Math.atan2(dx,dz)-yaw;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<=ab};
+export const poeAreas=(movs,areas)=>{for(const n in areas)for(const e of movs[n].evs)if(/^(corte|impacto)$/.test(e[1])){const a=areas[n][e[1]]??(areas[n].alc?areas[n]:null);if(a)e[2].area=a}};

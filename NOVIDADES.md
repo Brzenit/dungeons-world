@@ -1,7 +1,10 @@
-**1x1 com amigo dentro do jogo:** em Jogar, escolha 1x1 com amigo. Um clica em Criar sala e manda o código, o outro digita e entra. Os dois precisam estar na mesma versão.
+**Morgana ajustada**, com o que vocês acharam jogando:
 
-- Sala por código, com melhor de 3
-- Câmera travada no mouse com a tecla P, e pausar passou para o L
+- **Voo (Shift):** ela sobe rápido, senta de verdade na foice e pousa sem demora
+- **Ultimate:** o dano cai junto com o golpe, sem aquele atraso
+- **Alcance dos golpes:** agora só acerta onde a lâmina passa. Os giros pegam em volta toda, os golpes retos só na frente
+
+Para jogar 1x1, os dois precisam estar na mesma versão.
 
 O jogo procura versão nova quando abre e baixa sozinho. Clique em **Atualizar agora** na tela inicial ou apenas feche o jogo.
 

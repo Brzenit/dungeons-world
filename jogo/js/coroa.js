@@ -1,4 +1,5 @@
 import * as T from 'three';
+import{ESTOURO}from'./luta.js';
 import{V,C,clamp,lerp,suave}from'./base.js';
 import{marcaFx}from'./brilho.js';
 import{riscos,raios,borboletas}from'./magia.js';
@@ -81,7 +82,7 @@ al=max(al,d);al=max(al,co*.35);al=max(al,pt*.75);gl_FragColor=vec4(o*f,clamp(al,
   if(n=='mergulha'){som.sopro(2.2,.8);h.gel(3,0,-2.8);fx.linhas=.7;fx.depois(.2,()=>fx.vultos.tira(h,fx.cor,.22))}
   // um corte em pé, a rachadura e a onda: o golpe se lê, e ela continua aparecendo
   if(n=='impacto'){const q=p.clone().addScaledVector(f,1.5);fx.treme(.85);fx.linhas=1;fx.escuro=.4;fx.disco('onda',{pos:q.clone().setY(.04),raio:5.4,dur:.7});fx.disco('fenda',{pos:q.clone().setY(.03),raio:4,dur:2.1,k0:Math.random()});fx.disco('talho',{pos:q.clone().addScaledVector(f,.8).setY(.034),raio:3.6,dur:1.8,giro:ry,k0:Math.random()});fx.disco('crescente',{pos:q.clone().setY(1.5),raio:1.9,dur:.7,chao:false,rot:[0,ry-Math.PI/2,0],anda:(m,t,dt)=>m.position.addScaledVector(f,dt*7*(1-t*.6))});riscos(fx,q.clone().setY(.4),12,10);fx.espinhos(q.clone().addScaledVector(f,1.4),6,1.5,1.4)}
-  if(n=='eclipse'){const q=p.clone().addScaledVector(f,2.9).setY(1.15);fx.escuro=.35;fx.depois(.8,()=>{fx.disco('onda',{pos:q.clone().setY(.04),raio:6.5,dur:.8});fx.disco('estrela',{pos:q.clone(),raio:2.6,dur:.4,chao:false});riscos(fx,q,24,14);borboletas(fx,q,16,4.4);fx.linhas=.6})}
+  if(n=='eclipse'){const q=p.clone().addScaledVector(f,2.9).setY(1.15);fx.escuro=.35;fx.depois(ESTOURO,()=>{fx.disco('onda',{pos:q.clone().setY(.04),raio:6.5,dur:.8});fx.disco('estrela',{pos:q.clone(),raio:2.6,dur:.4,chao:false});riscos(fx,q,24,14);borboletas(fx,q,16,4.4);fx.linhas=.6})}
   if(n=='corta_lua'){som.calaCena();som.corta()}
   if(n=='gel')h.gel(o.s||0,o.x||0,o.z||0);if(n=='vulto')fx.vultos.tira(h,fx.cor,o.v||.34)}
 }

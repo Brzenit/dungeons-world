@@ -8,7 +8,7 @@ import{Coroa}from'./coroa.js';
 import{corpo,borboletas}from'./magia.js';
 import{Guarda}from'./guarda.js';
 import{Duelo}from'./rival.js';
-import{Lutador,ESQUIVA,PESO,CARGA}from'./luta.js';
+import{Lutador,ESQUIVA,PESO,CARGA,ESTOURO,pega}from'./luta.js';
 import{mola}from'./danca.js';
 import{ARMAS}from'./armas.js';
 import{som}from'./som.js';
@@ -48,7 +48,7 @@ class Amiga{
   // os eventos dela passam pelas mesmas contas do jogo, com o corpo, os efeitos e o alvo trocados
   const s=a.s=Object.create(j);Object.assign(s,{h,fx,calmo:true,boneco:{g:{position:null,visible:true},v:vs.vem,vc:V(),bate(){},va:0,alto:0,vang:0},coroa:new Coroa(fx),duelo:{viva:true,on:true,rede:false,sinal:0,get guardaDele(){return vs.escapa?2:j.guardaDela},bateu:()=>0},aoDano:null,aoEvento:null,passos:[],serras:0,ts:0,vel:1,mudoEv:false,pesa:0,noPoder:false});
   s.acerta=(alc,f,fim,ultimo,de)=>{/* quem esquivou da passada não leva os cortes que vêm depois */if(de&&de===s.p0&&vs.escapa)s.marcado=false;if(!fim)vs.recebe(alc,f,ultimo,de)};fx.estouro=()=>vs.caiuLua();
-  h.aoEvento=(n,o,q)=>{if(n=='eclipse')vs.tLua=.8;/* para onde ela mirou, direto da rede: o corpo daqui ainda pode estar virando */s.rumoVem=vs.dele?.a;s.evento(n,o,q)};h.move('guarda');h.passo(1/60);h.solta();
+  h.aoEvento=(n,o,q)=>{if(n=='eclipse')vs.tLua=ESTOURO;/* para onde ela mirou, direto da rede: o corpo daqui ainda pode estar virando */s.rumoVem=vs.dele?.a;s.evento(n,o,q)};h.move('guarda');h.passo(1/60);h.solta();
   g.visible=true;await j.prepara(grupo).catch(()=>{});g.visible=false;return a}
  dentro(o,r){for(;o;o=o.parent)if(o==r)return true;return false}
  arma(i){if(this.iArma===i)return;this.iArma=i;const h=this.h;h.arma('foice',i);h.infoArma={...h.infoArma,cor:OURO,...(h.infoArma.fora?{fora:'#ff7a1e'}:{})};marcaCorpo(h.gArma);h.passo(0)}
@@ -56,7 +56,7 @@ class Amiga{
  salta(){}solta(){}pose(){}olhos(){}pisca(){}
  // aparece já no lugar, sem escorregar de onde estava
  poe(x,z,a){this.g.position.set(x,0,z);this.g.rotation.y=a;this.mx=[x,0];this.mz=[z,0];this.vy=[0,0];this.h.solta()}
- toca(n,s,al){const h=this.h,m=h.motor,mv=m.movs[n];if(n=='descer'&&!/disparada|montar/.test(m.nome)){m.m=null;m.vz=11}m.alcance=al;this.seq=s;this.s.p0=this.g.position.clone();this.s.marcado=false;this.s.serras=this.s.ts=0;h.geleia=n=='poder';h.move(n,{forca:mv.laco?.62:n=='parar'?1.3:1});if(/golpe|poder/.test(n))h.emo('angry',mv.dur*.7/(m.vel||1));if(/golpe[35]|dash|ar3/.test(n)&&!this.j.calmo)this.fx.vultos.tira(h,this.fx.cor,.3)}
+ toca(n,s,al){const h=this.h,m=h.motor,mv=m.movs[n];if(n=='descer'&&!/disparada|montar/.test(m.nome)){m.m=null;m.vz=12}m.alcance=al;this.seq=s;this.s.p0=this.g.position.clone();this.s.marcado=false;this.s.serras=this.s.ts=0;h.geleia=n=='poder';h.move(n,{forca:mv.laco?.62:n=='parar'?1.3:1});if(/golpe|poder/.test(n))h.emo('angry',mv.dur*.7/(m.vel||1));if(/golpe[35]|dash|ar3/.test(n)&&!this.j.calmo)this.fx.vultos.tira(h,this.fx.cor,.3)}
  passo(dt){const d=this.vs.dele,h=this.h,m=h.motor,fx=this.fx,g=this.g,s=this.s;if(!d||!(dt>0))return;s.boneco.g.position=this.j.h.raiz.position;s.boneco.v=this.vs.vem;this.arma(d.w);
   if(d.s!=this.seq)this.toca(d.n,d.s,d.al);
   // o relógio do movimento persegue o que veio da rede: adianta ou segura um pouco, sem pular pedaço
@@ -65,7 +65,7 @@ class Amiga{
   const av=Math.min(id+.03,.16),tx=d.x+d.vx*av,tz=d.z+d.vz*av,w=Math.hypot(tx-g.position.x,tz-g.position.z)>2.6?60:20;g.position.x=mola(this.mx,tx,w,dt);g.position.z=mola(this.mz,tz,w,dt);const q=[-dif(d.a,g.rotation.y),this.vy[1]],r0=g.rotation.y;mola(q,0,26,dt);g.rotation.y=r0+q[0]+dif(d.a,r0);this.vy[1]=q[1];m.vira=q[1];
   h.passo(dm);g.updateMatrixWorld(true);if(m.nome=='golpelonge')this.serra(dt);
   if(s.passos.length)for(const o of s.passos.splice(0)){const q=giro(V(o.x,0,o.z+.05),g.rotation.y).add(g.position),f=o.v<0?1:clamp(.72+o.v*.075,.72,1.15);fx.pisa(q,g.rotation.y+(o.g||0)*Math.PI/180*.4,f)}
-  const vis=!(h.vulto>0);h.vrm.scene.visible=vis;for(const p of h.panos)p.malha.visible=vis;fx.rastro(h,dt);fx.vive(h,dt);fx.voo(h,dt,m.nome=='disparada'||m.nome=='montar'&&m.t>.4||m.nome=='descer'&&m.t<.2);fx.passo(dt,this.j.cam)}
+  const vis=!(h.vulto>0);h.vrm.scene.visible=vis;for(const p of h.panos)p.malha.visible=vis;fx.rastro(h,dt);fx.vive(h,dt);fx.voo(h,dt,m.nome=='disparada'||m.nome=='montar'&&m.t>.22||m.nome=='descer'&&m.t<.15);fx.passo(dt,this.j.cam)}
  // a foice dela voando: aqui o alvo sou eu
  serra(dt){const m=this.h.motor,s=this.s;if(!(m.solta>.6))return;const p=this.h.gArma.getWorldPosition(this.pf??=V()),e=this.j.h.raiz.position;this.fx.serra(p,dt,this.h);if((s.ts-=dt)>0||s.serras>5)return;if(Math.hypot(e.x-p.x,e.z-p.z)<1.55){s.ts=.082;s.serras++;s.acerta(9,s.serras>5?1:.62,false,false,p)}}
 }
@@ -120,7 +120,7 @@ export class Versus extends Duelo{
  contou([,n,c,u]){const j=this.j,q=this.A.g.position.clone().setY(1.15);if(c==3){this.ao?.('esquivaram');return}if(c==2){j.aoDano?.(q,0,false,false,2);return}this.carrega((u?CARGA.fim:CARGA.golpe)*RITMO);j.aoDano?.(q,n,!!u,n>=DANO.lua*.8,c);if(u&&!c){j.fx.para=Math.max(j.fx.para,.05);this.chuta({f:120,d:8})}}
  /* ---------- o que ela leva ---------- */
  get escapa(){return this.ela.livre>0||!this.viva}
- recebe(alc,f,ultimo,de){if(!this.viva)return;const e=this.j.h.raiz.position,g=this.A.g,o=de??g.position,dx=e.x-o.x,dz=e.z-o.z,l=Math.hypot(dx,dz);if(!de&&(l>alc+.3||l>.6&&Math.abs(dif(Math.atan2(dx,dz),g.rotation.y))>1.6))return;const n=this.A.h.motor.nome;this.leva(DANO.corte*f*(PESO[n]||1)*(ultimo?DANO.fim:1),ultimo||n=='golpeperto'&&f>1.3,o,f)}
+ recebe(alc,f,ultimo,de){if(!this.viva)return;const e=this.j.h.raiz.position,g=this.A.g,o=de??g.position,dx=e.x-o.x,dz=e.z-o.z;if(!de&&!pega(o,g.rotation.y,e.x,e.z,alc.alc?alc:{alc},.2))return;const n=this.A.h.motor.nome;this.leva(DANO.corte*f*(PESO[n]||1)*(ultimo?DANO.fim:1),ultimo||n=='golpeperto'&&f>1.3,o,f)}
  // a lua do amigo cai onde a marca parou
  caiuLua(){const a=this.lua;this.lua=null;this.tLua=0;this.marca.o.visible=false;if(!a||!this.viva)return;const fx=this.A.fx,c=V(a.x,0,a.z),e=this.j.h.raiz.position;corpo(fx,'domo',{pos:c.clone(),raio:a.r,dur:.55,cresce:.3});corpo(fx,'pilar',{pos:c.clone(),raio:a.r*.55,alto:6,dur:.8});fx.disco('onda',{pos:c.clone().setY(.04),raio:a.r*1.8,dur:.7});fx.disco('fenda',{pos:c.clone().setY(.03),raio:a.r,dur:1.8,k0:Math.random()});borboletas(fx,c.clone().setY(1),16,4);som.bate(2.4);som.estoura();this.j.fx.treme(this.j.calmo?0:.5);if(Math.hypot(e.x-a.x,e.z-a.z)<a.r+.1)this.leva(DANO.lua,true,c,3)}
  conta(n,c,u){this.res=[...this.res,[++this.nRes,n,c,u?1:0]].slice(-8);this.tEnvio=0}
@@ -140,8 +140,8 @@ export class Versus extends Duelo{
   if(!this.viva)return;this.dur+=dt;if(dt>0)this.carrega(CARGA.segundo*RITMO*dt);for(const n in this.rec)if(this.rec[n]>0){this.rec[n]=Math.max(0,this.rec[n]-dt);if(!this.rec[n])this.ao?.('volta',n)}
   if(this.contra>0&&(this.contra-=dt)<=0)j.fx.alvoNoite=0;if(j.motor.nome=='esquiva'&&j.motor.t>.45)j.yawAlvo??=Math.atan2(g.x-p.x,g.z-p.z);this.ao?.('vida');
   // a suprema do amigo: a marca anda atrás de mim e trava pouco antes de cair
-  const m=this.A.h.motor;if(this.tLua>0)this.tLua-=dt;if(m.nome=='poder'&&(this.tLua>0||m.t<this.hora-.8)){/* a cena dela tem câmera lenta: no fim conta o relógio, não o movimento */const falta=this.falta=this.tLua>0?this.tLua:this.hora-m.t,a=this.lua??=(this.ao?.('ulta'),{forma:'roda',x:p.x,z:p.z,r:DANO.raio});if(falta>DANO.trava){a.x=lerp(a.x,p.x,1-Math.exp(-dt*9));a.z=lerp(a.z,p.z,1-Math.exp(-dt*9))}if(falta<.45&&!a.piscou){a.piscou=true;som.sino([1760,2637],.085,.45)}this.marca.poe(a,clamp(1-falta/this.hora),clamp(m.t*3),dt)}else if(this.lua&&m.nome!='poder'){this.lua=null;this.marca.o.visible=false}}
+  const m=this.A.h.motor;if(this.tLua>0)this.tLua-=dt;if(m.nome=='poder'&&(this.tLua>0||m.t<this.hora-ESTOURO)){/* a cena dela tem câmera lenta: no fim conta o relógio, não o movimento */const falta=this.falta=this.tLua>0?this.tLua:this.hora-m.t,a=this.lua??=(this.ao?.('ulta'),{forma:'roda',x:p.x,z:p.z,r:DANO.raio});if(falta>DANO.trava){a.x=lerp(a.x,p.x,1-Math.exp(-dt*9));a.z=lerp(a.z,p.z,1-Math.exp(-dt*9))}if(falta<.45&&!a.piscou){a.piscou=true;som.sino([1760,2637],.085,.45)}this.marca.poe(a,clamp(1-falta/this.hora),clamp(m.t*3),dt)}else if(this.lua&&m.nome!='poder'){this.lua=null;this.marca.o.visible=false}}
  // instante em que a lua cai, no tempo do movimento dela
- get hora(){return this._h??=(this.A.h.motor.movs.poder.evs.find(e=>e[1]=='eclipse')?.[0]??4.8)+.8}
+ get hora(){return this._h??=(this.A.h.motor.movs.poder.evs.find(e=>e[1]=='eclipse')?.[0]??4.8)+ESTOURO}
  camera(dtR){if(!this.on)return null;this.mexe+=dtR;const p=this.j.h.raiz.position,g=this.A.g.position,d=g.clone().sub(p);d.y=0;const l=d.length();if(l<.01)return null;d.divideScalar(l);return{d,l,yaw:Math.atan2(-d.x,-d.z)+.75,solta:this.mexe>1.1,longe:0,sobe:0}}
 }
