@@ -10,7 +10,7 @@ export const PASSA=[1,.2,0,.2];
    abre = até que ângulo ela cobre, contado da frente; suprema = quanto passa de uma ultimate */
 export const DEFESA={perfeita:.24,entre:.9,minimo:.3,abre:1.75,volta:.3,descanso:.9,suprema:.4},DEFENDE={kael:1};
 // golpe que sai no clique do contra-ataque, e em que ponto ele já começa
-export const CONTRA={morgana:['golpe5',.34],kael:['golpedash3',.22]};
+export const CONTRA={morgana:['golpe5',.34],kael:['golpedash3',.22],ronin:['golpe5',.34]};
 // carga da suprema, de 0 a 1: quanto cada coisa enche. Na luta ela sai cheia e volta a zero; FORCA é quanto ela bate a mais ali
 export const CARGA={golpe:.011,fim:.035,perfeita:.07,contra:.05,dor:.05,segundo:.006},FORCA=3;
 // segundos até poder usar de novo cada ataque especial
