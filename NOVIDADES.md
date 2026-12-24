@@ -1,12 +1,10 @@
-**Controles do seu jeito**
+## Kael com a espada no lugar certo
 
-- Em **Configurações**, a aba Teclas virou **Controles**: qualquer ação pode ir para qualquer tecla ou para o mouse (esquerdo, direito, roda e botões laterais)
-- Cada ação aceita **duas teclas** ao mesmo tempo, e dá para deixar uma vazia com Delete
-- Agora também valem Ctrl, Alt, Tab, Enter, setas e números
-- **Voar ou investir** tem tecla própria. De fábrica continua junto com a esquiva, no Shift
-- **Controles de fábrica** volta só as teclas, sem mexer no som e nos gráficos
-- **1x1 por código:** se a ligação falhar na primeira, o jogo tenta de novo sozinho
+- **A queda dele:** a espada finca no chão do lado do joelho, sem atravessar a perna.
+- **Braços e corpo:** a espada agora desvia do peito, da cabeça, dos braços e das pernas em todos os golpes, no pulo, na esquiva e na freada.
+- **Espada no ombro:** quando ele põe ou tira a espada do ombro, ela dá a volta por fora em vez de passar por dentro do peito.
+- **Volta dos golpes:** depois de bater, ele traz a espada pela frente, com o peso dela, e não mais por trás da cabeça.
 
-Quem já tinha trocado teclas na 0.4.0 continua com elas. O 1x1 pede a mesma versão para os dois.
+Dano, velocidade e controles continuam iguais. Para jogar 1x1, os dois precisam estar na mesma versão.
 
 O jogo procura versão nova quando abre e baixa sozinho. Clique em **Atualizar agora** na tela inicial ou apenas feche o jogo.
