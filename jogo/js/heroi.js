@@ -9,8 +9,8 @@ import{arredonda}from'./malha.js';
 import{fazArma}from'./armas.js';
 import{GOLPES,quadro,resolve}from'./golpes.js';
 import{Motor}from'./danca.js';
-import{MOVIMENTOS as MORGANA,COMBOS as CM}from'./morgana.js';
-const DANCA={morgana:MORGANA},COMBOS={morgana:CM};
+import{MOVIMENTOS as MORGANA,COMBOS as CM}from'./morgana.js';import{MOVIMENTOS as KAEL,COMBOS as CK}from'./kael.js';
+export const DANCA={morgana:MORGANA,kael:KAEL},COMBOS={morgana:CM,kael:CK};
 const L=new GLTFLoader();L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return new VRMLoaderPlugin(p)});
 // modelo separado em malha (JSON) e texturas (.webp); aqui ele volta a ser um pacote só, na memória
 const busca=async(u,f)=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r[f]()};
@@ -23,7 +23,7 @@ export const aquece=u=>baixa(u).catch(()=>{});
 let anim;export async function carregaAnim(){if(anim)return anim;const j=await(await fetch('modelos/animacoes.json')).json();const n=j.ossos.length;for(const c of Object.values(j.clipes)){c.q=Float32Array.from(c.q,v=>v/1e4);c.h=Float32Array.from(c.h,v=>v/1e4)}anim=j;return j}
 const va=V(),vb=V(),vc=V(),mt=new T.Matrix4;
 // y: para onde aponta a ponta; x: lado do fio; d: escorrega a pegada ao longo do cabo
-const DIR={espada:{y:[-.42,-.72,.42],x:[-.6,.5,.5]},katana:{y:[-.5,-.42,-.62],x:[-.4,.8,0]},espadao:{y:[-.3,.62,-.72],x:[.93,.36,0],d:.02},cajado:{y:[-.03,1,.06],x:[1,0,0],d:-.05},foice:{y:[-.05,1,-.04],x:[.75,0,.65],d:-.1},arco:{y:[.16,.97,-.1],x:[.45,0,-.9]}};
+const DIR={espada:{y:[-.42,-.72,.42],x:[-.6,.5,.5]},katana:{y:[-.5,-.42,-.62],x:[-.4,.8,0]},espadao:{y:[-.3,.62,-.72],x:[.93,.36,0],d:.02},cajado:{y:[-.03,1,.06],x:[1,0,0],d:-.05},foice:{y:[-.05,1,-.04],x:[.75,0,.65],d:-.1},montante:{y:[-.34,.5,-.8],x:[.93,.36,0],d:.02},arco:{y:[.16,.97,-.1],x:[.45,0,-.9]}};
 const PAI={hips:null,spine:'hips',chest:'spine',head:'chest'};for(const s of['left','right'])Object.assign(PAI,{[s+'UpperArm']:'chest',[s+'LowerArm']:s+'UpperArm',[s+'Hand']:s+'LowerArm',[s+'UpperLeg']:'hips',[s+'LowerLeg']:s+'UpperLeg',[s+'Foot']:s+'LowerLeg',[s+'Toes']:s+'Foot'});
 import{INDICE}from'./danca.js';const RAS=INDICE.r,DES=INDICE.g;
 const qa=new T.Quaternion,qb=new T.Quaternion,eu=new T.Euler,G=Math.PI/180;
@@ -120,6 +120,7 @@ export const POSES={
  nyra:{rosto:{},mE:.98,o:{hips:[0,14,3],spine:[0,-6,-3],chest:[-4,-6,-2],head:[1,-8,3],leftUpperArm:[-4,0,-58],leftLowerArm:[0,-18,0],leftHand:[0,0,0],rightUpperArm:[24,0,48],rightLowerArm:[0,30,88],rightHand:[0,0,12],leftUpperLeg:[-7,10,4],leftLowerLeg:[13,0,0],leftFoot:[-5,8,0],rightUpperLeg:[1,-8,-4]}},
  akemi:{rosto:{relaxed:.1},arma:[62,0,-8],mE:.35,o:{hips:[0,-14,2],spine:[2,5,-1],chest:[-4,8,-1],head:[2,6,-2],rightUpperArm:[8,0,66],rightLowerArm:[0,20,0],leftUpperArm:[-26,0,-62],leftLowerArm:[0,-104,20],leftHand:[0,0,0],leftUpperLeg:[-4,8,3],leftLowerLeg:[8,0,0],rightUpperLeg:[2,-8,-4],leftFoot:[-3,6,0]}},
  morgana:{rosto:{relaxed:.2},arma:[0,0,0],mE:.25,o:{hips:[0,10,-3],spine:[1,-4,3],chest:[-4,-7,2],head:[4,-4,6],rightUpperArm:[-10,0,52],rightLowerArm:[0,86,22],rightHand:[0,0,0],leftUpperArm:[-32,0,-60],leftLowerArm:[0,-112,30],leftHand:[0,0,34],leftUpperLeg:[-5,6,-2],leftLowerLeg:[11,0,0],leftFoot:[-4,6,0],rightUpperLeg:[0,-4,2]}},
+ kael:{rosto:{angry:.4},arma:[178,0,0],mE:.92,o:{hips:[0,-14,2],spine:[2,5,-1],chest:[-5,8,-1],head:[3,6,-3],rightUpperArm:[-4,0,50],rightLowerArm:[0,128,-6],rightHand:[0,0,0],leftUpperArm:[8,0,-62],leftLowerArm:[0,-22,-4],leftHand:[0,0,0],leftUpperLeg:[-6,12,9],leftLowerLeg:[8,0,0],rightUpperLeg:[2,-16,-8]}},
  lumi:{rosto:{happy:.4},mE:.15,o:{hips:[8,0,0],spine:[4,0,0],chest:[-6,0,0],head:[-6,0,4],leftUpperArm:[-30,0,-38],leftLowerArm:[0,-30,0],rightUpperArm:[-30,0,38],rightLowerArm:[0,30,0],leftUpperLeg:[-34,0,2],leftLowerLeg:[72,0,0],rightUpperLeg:[-12,0,-2],rightLowerLeg:[52,0,0]}}};
 function posa(id,t,out,mostra){const P=POSES[id].o,s=Math.sin(t*1.7),s2=Math.sin(t*.9+1);for(const b of[...Object.keys(base)]){const e=P[b]||base[b];let[x,y,z]=e;if(b=='hips')y+=s2*1.2;if(b=='spine')z+=s2*.8;if(b=='head'){x+=s*.8;y+=Math.sin(t*.5)*3}if(b.endsWith('UpperArm')){z+=(b[0]=='l'?1:-1)*s*.9}(out[b]??=new T.Quaternion).setFromEuler(eu.set(x*G,y*G,z*G))}out.y=-.006+s*.0015-(id=='nyra'||id=='celina'||id=='morgana'?.004:0);if(id=='lumi')out.y=0;return out}
 /* ---------- criação ---------- */

@@ -9,7 +9,7 @@
 <script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/loaders/GLTFLoader.js":"./lib/addons/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./lib/addons/BufferGeometryUtils.js","three-vrm":"./lib/three-vrm.module.min.js"}}</script>
 </head>
 <body>
-<canvas id="tela" tabindex="0" aria-label="Campo de treino em 3D com a Morgana"></canvas>
+<canvas id="tela" tabindex="0" aria-label="Campo de treino em 3D"></canvas>
 <div id="numeros" aria-hidden="true"></div>
 <div id="veu" aria-hidden="true"></div>
 <main id="ui" hidden>
@@ -23,13 +23,13 @@
   <div class="senha"><output></output><button id="copia">Copiar</button><p>Mande este código para o seu amigo. No jogo dele: Jogar, 1x1 com amigo, e digitar o código. A luta começa sozinha.</p></div>
   <ol><li>Abra o botão Compartilhar desta página e convide a conta Claude do seu amigo.</li><li>Ele abre o mesmo link, já com a conta dele, e aperta <kbd>V</kbd>.</li></ol><p class="nt">Enquanto espera, pode treinar à vontade. A luta começa sozinha.</p><button id="salax">Cancelar</button></section>
  <p id="numerao" aria-live="assertive"></p>
- <section id="rival" hidden aria-label="Vida do boneco"><p><b>Espantalho</b><i></i></p><div class="hp"><i class="perda"></i><i class="v"></i></div><div class="carga" aria-hidden="true"><i></i></div></section>
+ <section id="rival" hidden aria-label="Vida do boneco"><p><b>Espantalho</b><i></i></p><div class="hp"><i class="perda"></i><i class="v"></i></div><div class="feridas" role="img"></div><div class="carga" aria-hidden="true"><i></i></div></section>
  <p id="lance" aria-live="polite"><b></b><span></span></p>
  <section class="vida" aria-label="Morgana, nível 90">
   <span class="rosto"><img src="img/morgana.webp" alt=""></span>
-  <div><p><b>Morgana</b><i>Nv. 90</i></p><div class="hp"><i id="perda"></i><i id="hp"></i></div><span id="hpn">12.700 / 12.700</span></div>
+  <div><p><b>Morgana</b><i>Nv. 90</i><span class="feridas" role="img"></span></p><div class="hp"><i id="perda"></i><i id="hp"></i></div><span id="hpn">12.700 / 12.700</span></div>
  </section>
- <section class="acoes" aria-label="Jogar com ela">
+ <section class="acoes" aria-label="Ataques">
   <button data-a="poder" class="m"><svg viewBox="0 0 24 24"><path d="M19 14.500A8 8 0 1 1 10 4a6.500 6.500 0 0 0 9 10.500z"/><path d="M17 3l.8 2.200L20 6l-2.200.8L17 9l-.8-2.200L14 6l2.200-.8z"/></svg><kbd data-k="KeyE">E</kbd><span>Poder</span></button>
   <button data-a="golpelonge" class="t"><svg viewBox="0 0 24 24"><path d="M15 4a8.500 8.500 0 1 0 5 11.500A7 7 0 1 1 15 4z"/><path d="M17 7l4-4M21 7V3h-4"/></svg><kbd data-k="KeyF">F</kbd><span>Lua que Volta, ataque de longe</span></button>
   <button data-a="golpeperto" class="t"><svg viewBox="0 0 24 24"><path d="M4 9c3-6 13-6 16 0M20 15c-3 6-13 6-16 0"/><path d="M20 4v5h-5M4 20v-5h5"/><circle cx="12" cy="12" r="1.800"/></svg><kbd data-k="KeyR">R</kbd><span>Dança da Ceifadora, ataque de perto</span></button>
@@ -39,7 +39,7 @@
  </section>
  <p id="fala" aria-live="polite"><span lang="ja"></span><b></b></p>
  <div id="joy" class="so-toque" aria-hidden="true"><i></i></div>
- <p id="dica"><span><kbd data-k="WASD">WASD</kbd> corre</span><span><kbd data-k="KeyC">C</kbd> anda devagar</span><span><kbd data-k="ShiftLeft">Shift</kbd> voa na foice</span><span><kbd data-k="Space">Espaço</kbd> ou <kbd data-k="KeyQ">Q</kbd> e clique: outros combos</span><span><kbd data-k="KeyR">R</kbd> <kbd data-k="KeyF">F</kbd> especiais</span><span><kbd data-k="KeyB">B</kbd> duelo</span><span><kbd data-k="KeyP">P</kbd> trava a câmera</span></p>
+ <p id="dica"><span><kbd data-k="WASD">WASD</kbd> corre</span><span><kbd data-k="KeyC">C</kbd> anda devagar</span><span><kbd data-k="ShiftLeft">Shift</kbd> <span class="corre">voa na foice</span></span><span><kbd data-k="Space">Espaço</kbd> ou <kbd data-k="KeyQ">Q</kbd> e clique: outros combos</span><span><kbd data-k="KeyR">R</kbd> <kbd data-k="KeyF">F</kbd> especiais</span><span><kbd data-k="KeyB">B</kbd> duelo</span><span><kbd data-k="KeyP">P</kbd> trava a câmera</span></p>
 </main>
 <section id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu da Morgana">
  <div class="katakana" aria-hidden="true" lang="ja">モルガナ</div>

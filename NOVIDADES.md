@@ -1,8 +1,11 @@
-**Morgana ajustada**, com o que vocês acharam jogando:
+**Personagem novo: Kael, o Carrasco Sem Rei**
 
-- **Voo (Shift):** ela sobe rápido, senta de verdade na foice e pousa sem demora
-- **Ultimate:** o dano cai junto com o golpe, sem aquele atraso
-- **Alcance dos golpes:** agora só acerta onde a lâmina passa. Os giros pegam em volta toda, os golpes retos só na frente
+- **Armadura e espadão:** ele bate pesado e tem mais vida que a Morgana (15.900 contra 12.700)
+- **Sangramento:** cada corte abre uma ferida, até cinco. O golpe final em quem já tem as cinco causa **Hemorragia**: dano grande e um pouco de cura para ele
+- **Ultimate Veredito Final:** uma lâmina do tamanho de uma torre cai na linha do inimigo
+- Três combos próprios (chão, ar e dash), ataque de perto, ataque de longe, investida no Shift, três espadas e voz
+
+Para jogar com ele: **Personagens** na tela inicial, ou a aba **Personagem** no menu. No 1x1 cada um escolhe o seu.
 
 Para jogar 1x1, os dois precisam estar na mesma versão.
 

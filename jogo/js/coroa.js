@@ -6,7 +6,7 @@ import{riscos,raios,borboletas}from'./magia.js';
 /* Coroa da Meia-noite: a cena do poder da Morgana. Crava a foice e a noite fecha, os olhos abrem, ela sobe levando a luz
    do campo na lâmina, a lua vira eclipse e ganha uma coroa, e tudo desce junto num corte só.
    Tudo aqui é função do tempo do movimento, então dá para pausar, voltar e adiantar. */
-export const CORTE=4.4,GOLPE=4.6,SOLTA=5.62;
+export const CORTE=4.4,GOLPE=4.6,SOLTA=5.62,FALA=[.1,3.6],NOME={t:[2.58,3.22],nome:'Coroa da Meia-noite',ja:'真夜中の冠'};
 const passa=(t,a,b)=>suave(clamp((t-a)/(b-a)));
 /* [t, altura do alvo, yaw, pitch, distância, lente, alvo para a esquerda dela, alvo para a frente dela, inclinação da câmera]
    cada plano entra correndo, freia e já sai na direção do próximo: o corte cai no meio do movimento */
@@ -86,3 +86,4 @@ al=max(al,d);al=max(al,co*.35);al=max(al,pt*.75);gl_FragColor=vec4(o*f,clamp(al,
   if(n=='corta_lua'){som.calaCena();som.corta()}
   if(n=='gel')h.gel(o.s||0,o.x||0,o.z||0);if(n=='vulto')fx.vultos.tira(h,fx.cor,o.v||.34)}
 }
+export{Coroa as Cena};

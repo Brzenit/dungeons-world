@@ -22,6 +22,7 @@ export class Lutador{
  get caiu(){return this.vida<=0}
  passo(dt){this.livre=Math.max(0,this.livre-dt)}
  // tira vida e devolve quanto tirou de verdade
+ cura(k){this.vida=Math.min(this.max,this.vida+Math.round(this.max*k))}
  fere(n){const q=Math.min(this.vida,Math.max(0,Math.round(n*PASSA[this.guarda])));this.vida-=q;if(q)this.levou++;return q}
 }
 /* área: {forma:'roda',x,z,r} ou {forma:'faixa',x,z,yaw,l,w}, sempre no chão, em metros */

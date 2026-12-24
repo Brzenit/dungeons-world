@@ -30,7 +30,7 @@ const abobora=()=>{const p=new Peca;for(let i=0;i<9;i++){const a=i/9*6.283;p.pan
 export class Duelo{
  // leve: sem abóboras nem suprema de boneco (é assim que o 1x1 com amigo usa as regras daqui)
  constructor(j,leve){this.j=j;this.marca=new Marca(j.cena);if(leve){this.aneis=[];this.bombas=[];this.ult9={vez:0,t:0,zera(){},limpa(){},esconde(){},filma:()=>false}}else{this.aneis=[0,1].map(()=>({m:new Marca(j.cena),on:false}));const ab=abobora();this.bombas=[0,1,2,3,4,5,6].map(i=>{const g=i?ab.clone():ab;j.cena.add(g);return{m:new Marca(j.cena),g,on:false}});this.ult9=new Colheita(this,Marca,ab.clone())}this.on=false;this.nivel='revida';this.ela=new Lutador(12700);this.ele=new Lutador(NIVEIS.revida.vida);this.zera()}
- zera(){this.rec={golpeperto:0,golpelonge:0};this.fase='espera';this.t=0;this.espera=1.4;this.at=null;this.f=0;this.contra=0;this.lento=0;this.ko=0;this.fim=null;this.perfeitas=0;this.dur=0;this.esq=[];this.salto=0;this.mexe=9;this.fila=[];this.cai=[];this.firme=false;this.furia=false;this.apanha=0;this.ta=0;this.flash=0;this.vem=V();this.exausto=this.quer=false;this.ult9.zera();this.limpa()}
+ zera(){this.j.sg?.zera();if(this.j.sulcos)this.j.sulcos.length=0;this.rec={golpeperto:0,golpelonge:0};this.fase='espera';this.t=0;this.espera=1.4;this.at=null;this.f=0;this.contra=0;this.lento=0;this.ko=0;this.fim=null;this.perfeitas=0;this.dur=0;this.esq=[];this.salto=0;this.mexe=9;this.fila=[];this.cai=[];this.firme=false;this.furia=false;this.apanha=0;this.ta=0;this.flash=0;this.vem=V();this.exausto=this.quer=false;this.ult9.zera();this.limpa()}
  // tira do campo o que já estava voando
  limpa(){this.ult9.limpa();this.cai=[];for(const q of[...this.aneis,...this.bombas]){q.on=false;q.m.o.visible=false;if(q.g)q.g.visible=false}}
  get cfg(){return NIVEIS[this.nivel]}
@@ -73,6 +73,8 @@ export class Duelo{
   if((pesado||fim)&&(contra||!this.firme)){const resta=this.exausto?this.zonzo-(this.fase=='tonto'?this.t:0):0;this.larga();this.fase='tonto';this.t=0;this.zonzo=Math.max(resta,contra?(this.furia?1:1.45):fim?1.3:.6);this.apanha=0;this.contra=0;this.j.fx.alvoNoite=0}
   else if(!(this.contra>0)&&++this.apanha>=this.cfg.paciencia&&/espera|cansa/.test(this.fase))this.revida();
   this.ao?.('vida');return n}
+ // as feridas do Kael doendo; não atordoa nem enche a suprema
+ sangra(n){if(!this.on)return n;if(this.fim||this.parada)return 0;this.ele.guarda=this.guardaDele;/* no duelo os contra-ataques multiplicam tudo; o sangue acompanha */n=this.ele.fere(n*2.5);if(!n)return 0;if(this.ele.caiu)this.ganhou();else if(!this.furia&&this.ele.frac<=.5&&!/ultra|furia/.test(this.fase))this.enfurece();this.ao?.('vida');return n}
  // marcado pelas Mil Luas: fica preso até os cortes chegarem, se não estava com guarda
  congela(t){if(!this.viva||this.guardaDele||this.firme||!/espera|cansa|avisa|tonto/.test(this.fase))return;const r=this.fase=='tonto'?this.zonzo-this.t:0;this.larga();this.fase='tonto';this.t=0;this.zonzo=Math.max(r,t);this.apanha=0}
  // cansou de apanhar: gira no meio do combo dela, e nesse giro o golpe pesado não segura ele
