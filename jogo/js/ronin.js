@@ -220,11 +220,14 @@ M.chegada={dur:10.6,extra(t,o,I){const s=anda_(t);o[I.p+1]=s;if(t>T2)return;cons
 /* ---------- defesa: a lâmina atravessada na frente do rosto, as duas mãos no cabo e os cotovelos junto do corpo ---------- */
 {const X={y:0,h:-.21,q:[7,-20,0],s:[5,-2,0],c:[3,6,0],n:[4,8,0],R:[-.3,-.28,.56],L:[.0,-.4,.52],m:1,k:.12,g:0,d:az(74,38),f:[0,.25,1],E:[.17,0,.3,12,0],D:[-.2,0,-.36,-54,0],r:0,w:0,b:0,o:[.6,.6]};
 M.defesa={laco:1,dur:2.6,k:[{t:0,...X},{t:1.3,h:-.225,q:[8,-19,0],R:[-.3,-.3,.555]}]};
+// clique com a guarda levantada: recolhe a lâmina junto do ombro, entra com um passo e empurra a guarda do outro com ela atravessada, as duas mãos no cabo.
+// A lâmina escorrega até o quadril esquerdo, de onde sai o golpe 2
+M.golpeguarda={dur:1.45,liga:.66,golpe:.4,k:[{t:0,...X},{t:.18,h:-.27,q:[2,-46,0],s:[0,-12,0],c:[-4,-10,0],n:[6,20,0],R:[-.4,-.26,.3],L:[-.1,-.34,.34],d:az(60,52),E:[.17,.08,.4,12,0],D:[-.2,0,-.4,-54,0],p:[0,.02],ev:['poeira']},{t:.3,q:[8,-34,0],R:[-.38,-.22,.36],E:[.17,.13,.66,14,0],p:[0,.18]},{t:.4,r:1,h:-.29,q:[20,8,0],s:[12,6,0],c:[4,8,0],n:[-4,-4,0],R:[-.14,-.14,.88],L:[.06,-.2,.86],d:az(78,24),E:[.17,0,1.1,12,0],D:[-.19,.03,.12,-42,20],p:[0,.76],ev:['corte',{f:1,g:1.9}]},{t:.52,h:-.3,q:[22,14,0],R:[-.08,-.16,.88],d:az(80,18),p:[0,.88]},{t:.68,r:0,h:-.27,q:[16,38,-2],s:[8,10,0],c:[4,12,0],n:[0,-10,0],R:[.24,-.62,.56],L:[.1,-.8,.5],d:az(74,-32),p:[0,.9]},{t:1.02,h:-.2,q:[8,0,0],s:[5,4,0],c:[3,4,0],R:[.02,-.62,.6],d:az(40,10),D:[-.2,.05,.4,-46,12]},{t:1.45,...GUARDA,E:[.17,0,1.17,10,0],D:[-.2,0,.6,-56,0],p:[0,.9]}]};
 // aparada: a katana pende de um braço só, a ponta quase no chão, e a outra mão vai à testa
 const Z={h:-.17,q:[9,-12,7],s:[8,-4,4],c:[6,-4,5],n:[18,10,14],R:[-.42,-.72,.2],L:[.12,.36,.4],m:0,g:0,d:az(-34,-36),f:[0,-1,.2],E:[.14,0,.24,16,0],D:[-.16,0,-.26,-46,0],y:0,r:0,w:0,b:0,o:[.6,.5]};
 M.tonto={laco:1,dur:1.5,k:[{t:0,...Z},{t:.38,hx:.045,q:[13,-4,0],c:[9,4,-2],n:[23,-4,0]},{t:.75,hx:.015,q:[8,6,-7],s:[7,4,-4],c:[5,8,-6],n:[15,-12,-15],L:[.16,.33,.4]},{t:1.12,hx:-.035,q:[12,-4,0],c:[9,2,2],n:[22,2,2]}]}}
 
 // chao = clique, ar = pular e clicar, dash = esquivar e clicar
-export const COMBOS={chao:['golpe1','golpe2','golpe3','golpe4','golpe5'],ar:['golpear1','golpear2','golpear3'],dash:['golpedash1','golpedash2','golpedash3']};
+export const COMBOS={chao:['golpe1','golpe2','golpe3','golpe4','golpe5'],ar:['golpear1','golpear2','golpear3'],dash:['golpedash1','golpedash2','golpedash3'],guarda:['golpeguarda','golpe2','golpe3','golpe4','golpe5']};
 export const MOVIMENTOS=Object.fromEntries(Object.entries(M).map(([n,d])=>[n,new Movimento(d)]));
-poeAreas(MOVIMENTOS,{golpeperto:{alc:2.4,ab:1.2},golpedash1:{alc:2.6,ab:1.3},golpedash3:{alc:2.8,ab:.6},golpear1:{alc:2.5,ab:1.3},golpear2:{alc:2.5,ab:1.5},golpear3:{corte:{alc:2.4,ab:.8},impacto:{alc:1.8,ab:9,fr:1.4}}});
+poeAreas(MOVIMENTOS,{golpeguarda:{alc:2.3,ab:1.1},golpeperto:{alc:2.4,ab:1.2},golpedash1:{alc:2.6,ab:1.3},golpedash3:{alc:2.8,ab:.6},golpear1:{alc:2.5,ab:1.3},golpear2:{alc:2.5,ab:1.5},golpear3:{corte:{alc:2.4,ab:.8},impacto:{alc:1.8,ab:9,fr:1.4}}});

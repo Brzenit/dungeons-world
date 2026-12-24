@@ -1,10 +1,10 @@
-## Kael com a espada no lugar certo
+## Ajustes da luta
 
-- **A queda dele:** a espada finca no chão do lado do joelho, sem atravessar a perna.
-- **Braços e corpo:** a espada agora desvia do peito, da cabeça, dos braços e das pernas em todos os golpes, no pulo, na esquiva e na freada.
-- **Espada no ombro:** quando ele põe ou tira a espada do ombro, ela dá a volta por fora em vez de passar por dentro do peito.
-- **Volta dos golpes:** depois de bater, ele traz a espada pela frente, com o peso dela, e não mais por trás da cabeça.
+- **Kael não se cura mais:** a Hemorragia continua causando dano, mas não devolve vida para ele.
+- **Quebra-guarda:** com a sua defesa levantada, clique para atacar e quebre a guarda do adversário na hora. O golpe é novo e vale para a Morgana e para o Kael. Dá para esquivar dele ou defender no instante certo.
+- **Esquiva à vontade:** apertar Shift não gasta mais carga à toa. A carga só sai quando a esquiva tira você de um golpe ou de um combo. Sem carga você ainda corre com ela, mas não escapa do dano.
+- O bot segue as mesmas regras.
 
-Dano, velocidade e controles continuam iguais. Para jogar 1x1, os dois precisam estar na mesma versão.
+Para jogar o 1x1 com um amigo, os dois precisam estar na mesma versão.
 
 O jogo procura versão nova quando abre e baixa sozinho. Clique em **Atualizar agora** na tela inicial ou apenas feche o jogo.

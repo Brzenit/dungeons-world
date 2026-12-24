@@ -102,6 +102,8 @@ export class Motor{constructor(h,movs){this.h=h;this.forma=h.forma;this.movs=mov
   cap(cab,cab.clone().add(V(0,.05,0)),.125,1,'cabeca');cap(pos.hips,pos[tr].clone().add(V(0,.06,0).applyQuaternion(it)),.135,1,'tronco');
   for(const s of['left','right']){const p=pos[s+'Perna'],o=ombro[s];if(p){cap(p[0],p[1],.085,1,s+'coxa');cap(p[1],p[2],.06,1,s+'canela')}cap(o,pos[tr].clone().add(V(0,.1,0).applyQuaternion(it)),.08,1,s+'ombro')}
   const cd=this.cot?.right?.clone().applyQuaternion(it).add(ombro.right),ce=this.cot?.left?.clone().applyQuaternion(it).add(ombro.left);
+  // as ombreiras acompanham metade do braço; a esquerda é a maior
+  for(const[s,S,c,R]of[['left',1,ce,.118],['right',-1,cd,.082]]){const o=ombro[s],e=V(S,0,0).applyQuaternion(it);if(c)e.add(c.clone().sub(o).normalize()).normalize();cap(o,o.clone().addScaledVector(e,s=='left'?.08:.05),R,1,s+'pad')}
   const D=V(),A=V(),q=new T.Quaternion,h=V(),O=V(),z=V(),gr=(this.gripe??V()).clone().applyQuaternion(it),p=V(),k=V(),n=V(),r=V(),ax=V(),RO=.5;
   if(this.volta<1){this.volta=Math.min(1,this.volta+dt/VOLTA);const s=Math.sin(Math.PI*Math.pow(this.volta,.62));const c=this.arco;mao.add(V(c[0]*s,c[1]*s,c[2]*s).applyQuaternion(Y));arma.premultiply(expq(V(0,0,c[3]*s).applyQuaternion(Y)))}
   for(let i=0;i<10;i++){q.copy(expq(A)).multiply(arma);h.copy(mao).add(D);z.set(0,1,0).applyQuaternion(q);

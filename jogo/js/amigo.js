@@ -8,7 +8,7 @@ import{PODERES}from'./jogo.js';import{HEROIS}from'./dados.js';import{Sangria,SAN
 import{corpo,borboletas}from'./magia.js';
 import{Guarda}from'./guarda.js';
 import{Duelo}from'./rival.js';
-import{Lutador,ESQUIVA,PESO,CARGA,ESTOURO,DEFESA,PASSA,PRESO,FOLEGO,aindaBate,pega}from'./luta.js';
+import{Lutador,PESO,CARGA,ESTOURO,DEFESA,PASSA,PRESO,FOLEGO,ROMPE,aindaBate,pega}from'./luta.js';
 import{mola}from'./danca.js';
 import{ARMAS}from'./armas.js';
 import{som}from'./som.js';
@@ -17,7 +17,7 @@ import{som}from'./som.js';
    levar. Assim a esquiva vale pelo que a pessoa viu na própria tela, e ninguém manda dano pela rede. */
 const OURO='#ffb43a',MATIZ=.9,ENVIO=1/25,PRECISA=2;
 export const ARENA=13;
-const VALE=new Set(['guarda','vitrine','andar','correr','parar','pular','esquiva','defesa','dano','tonto','montar','descer','disparada','golpe1','golpe2','golpe3','golpe4','golpe5','golpeperto','golpelonge','golpear1','golpear2','golpear3','golpedash1','golpedash2','golpedash3','poder','caida','ajoelha']);
+const VALE=new Set(['guarda','vitrine','andar','correr','parar','pular','esquiva','defesa','dano','tonto','montar','descer','disparada','golpe1','golpe2','golpe3','golpe4','golpe5','golpeperto','golpelonge','golpear1','golpear2','golpear3','golpedash1','golpedash2','golpedash3','golpeguarda','poder','caida','ajoelha']);
 // feito para cada rodada durar de 2 a 3 minutos: combo inteiro tira uns 7% e a suprema uns 14%. RITMO é quanto a suprema enche aqui
 export const RITMO=.55;
 export const DANO={corte:58,fim:1.5,lua:1800,raio:3.4,trava:.38},MAXIMO=.14;
@@ -119,23 +119,23 @@ export class Versus extends Duelo{
  perdeu(){const j=this.j;this.p++;this.fim='derrota';this.vista=false;this.solto();this.contra=0;this.ko=.9;this.flash=.06;j.preso=true;j.fx.alvoNoite=.5;this.marca.o.visible=false;j.comeca('caida');som.sino([392,330,262],.08,2.4);this.muda('fimrodada');this.ao?.('ponto','derrota');this.tEnvio=0}
  /* ---------- o que ela faz ---------- */
  comeca(){}congela(){}termina(){this.sai()}para(){}larga(){this.at=null;this.fase='espera'}limpa(){}final(){}
- esquivou(){if(!this.viva)return;const j=this.j,p=j.h.raiz.position,b=this.A.g.position,e=j.ent;this.solto();this.seguidos=this.soma=0;this.vem.set(0,0,0);this.ela.livre=Math.max(this.ela.livre,ESQUIVA.livra);j.yawAlvo=Math.hypot(e.x,e.z)>.15?Math.atan2(e.x,e.z)+j.ori.y+Math.PI:Math.atan2(p.x-b.x,p.z-b.z)}
+ esquivou(){if(!this.viva)return;const j=this.j,p=j.h.raiz.position,b=this.A.g.position,e=j.ent;this.solto();this.seguidos=this.soma=0;this.vem.set(0,0,0);j.yawAlvo=Math.hypot(e.x,e.z)>.15?Math.atan2(e.x,e.z)+j.ori.y+Math.PI:Math.atan2(p.x-b.x,p.z-b.z)}
  // aqui não há contra-ataque: a esquiva só tira do aperto, e quem apara é que ganha a abertura
  contraAtaca(){return false}
  get guardaDele(){return this.viva&&this.A?this.A.s.guardaDela:0}
  // o meu golpe encostou: a faísca sai já, o número só quando a página dele confirma
  bateu(n,ultimo,fim,f){this.sinal=0;if(this.rede.bot&&!fim)this.rede.bateram(ultimo,f);return 0}
  minhaLua(){this.rede.minhaLua?.()}
- contou([,n,c,u]){const j=this.j,q=this.A.g.position.clone().setY(1.15);if(c==3){this.ao?.('esquivaram');return}if(c==2){j.aoDano?.(q,0,false,false,2);return}if(c==6){/* ele aparou em cima da hora: a minha lâmina volta e eu fico tonto. De longe só perde o golpe */muralha(this.A.fx,this.A.h,u,q);const d=j.h.raiz.position.clone().sub(q).setY(0);if(u&&this.viva&&j.motor.nome!='poder'&&d.length()<4.6){this.vem.addScaledVector(d.normalize(),3);this.prendeu(PRESO.tonto);this.seguidos=this.soma=0;j.comeca('tonto')}this.ao?.('aparou',u);return}if(c==7){if(this.dur-(this.tMd??-9)>.09){this.tMd=this.dur;muralha(this.A.fx,this.A.h,0,q)}this.carrega(CARGA.golpe*.6*RITMO);j.aoDano?.(q,n,false,false,3);return}if(c==4){pinga(j.fx,q,2);j.aoDano?.(q,n,false,false,0,'sg');return}if(c==5){hemorragia(j.fx,q);som.varre(1200,120,.4,.36,{q:.7,sobe:.005,solta:.3});som.bate(1.6);j.aoDano?.(q.setY(1.5),n,true,false,0,'hemo');if(this.viva){this.ela.cura(SANGRIA.cura);j.vida=this.ela.frac}j.aoHemo?.();return}this.carrega((u?CARGA.fim:CARGA.golpe)*RITMO);j.aoDano?.(q,n,!!u,n>=DANO.lua*.8,c);if(u&&!c){j.fx.para=Math.max(j.fx.para,.05);this.chuta({f:120,d:8})}}
+ contou([,n,c,u]){const j=this.j,q=this.A.g.position.clone().setY(1.15);if(c==3){this.ao?.('esquivaram');return}if(c==2){j.aoDano?.(q,0,false,false,2);return}if(c==6){/* ele aparou em cima da hora: a minha lâmina volta e eu fico tonto. De longe só perde o golpe */muralha(this.A.fx,this.A.h,u,q);const d=j.h.raiz.position.clone().sub(q).setY(0);if(u&&this.viva&&j.motor.nome!='poder'&&d.length()<4.6){this.vem.addScaledVector(d.normalize(),3);this.prendeu(PRESO.tonto);this.seguidos=this.soma=0;j.comeca('tonto')}this.ao?.('aparou',u);return}if(c==7){if(this.dur-(this.tMd??-9)>.09){this.tMd=this.dur;muralha(this.A.fx,this.A.h,0,q)}this.carrega(CARGA.golpe*.6*RITMO);j.aoDano?.(q,n,false,false,3);return}if(c==4){pinga(j.fx,q,2);j.aoDano?.(q,n,false,false,0,'sg');return}if(c==5){hemorragia(j.fx,q);som.varre(1200,120,.4,.36,{q:.7,sobe:.005,solta:.3});som.bate(1.6);j.aoDano?.(q.setY(1.5),n,true,false,0,'hemo');j.aoHemo?.();return}this.carrega((u?CARGA.fim:CARGA.golpe)*RITMO);j.aoDano?.(q,n,!!u,n>=DANO.lua*.8,c);if(u&&!c){j.fx.para=Math.max(j.fx.para,.05);this.chuta({f:120,d:8})}}
  /* ---------- o que ela leva ---------- */
  get escapa(){return this.ela.livre>0||!this.viva}
  recebe(alc,f,ultimo,de){if(!this.viva)return;const e=this.j.h.raiz.position,g=this.A.g,o=de??g.position,dx=e.x-o.x,dz=e.z-o.z;if(!de&&!pega(o,g.rotation.y,e.x,e.z,alc.alc?alc:{alc},.2))return;const n=this.A.h.motor.nome;this.leva(DANO.corte*(this.rede.c?.dano||1)*PELE[this.A.h.id]*f*(PESO[n]||1)*(ultimo?DANO.fim:1),ultimo||n=='golpeperto'&&f>1.3,o,f,ultimo?2:1)}
  // a lua do amigo cai onde a marca parou
  caiuLua(){const a=this.lua;this.lua=null;this.tLua=0;this.marca.o.visible=false;if(!a||!this.viva)return;const fx=this.A.fx,c=V(a.x,0,a.z),e=this.j.h.raiz.position;corpo(fx,'domo',{pos:c.clone(),raio:a.r,dur:.55,cresce:.3});corpo(fx,'pilar',{pos:c.clone(),raio:a.r*.55,alto:6,dur:.8});fx.disco('onda',{pos:c.clone().setY(.04),raio:a.r*1.8,dur:.7});fx.disco('fenda',{pos:c.clone().setY(.03),raio:a.r,dur:1.8,k0:Math.random()});borboletas(fx,c.clone().setY(1),16,4);som.bate(2.4);som.estoura();this.j.fx.treme(this.j.calmo?0:.5);if(Math.hypot(e.x-a.x,e.z-a.z)<a.r+.1)this.leva(DANO.lua*(this.rede.c?.dano||1)*(this.A.h.id=='kael'?.9:1),true,c,3,3)}
  conta(n,c,u){this.res=[...this.res,[++this.nRes,n,c,u?1:0]].slice(-8);this.tEnvio=0;this.rede.soube?.(n,c,u)}
- leva(dano,forte,de,f,fer=1){const j=this.j,L=this.ela,p=j.h.raiz.position,perto=this.A.h.motor.nome=='golpeperto';if(this.vista)return;if(L.livre>0){if(j.motor.nome=='esquiva'&&this.dur-(this.tDis??-9)>.6){this.tDis=this.dur;this.conta(0,3)}return}
+ leva(dano,forte,de,f,fer=1){const j=this.j,L=this.ela,p=j.h.raiz.position,rompe=ROMPE.has(this.A.h.motor.nome);if(this.vista)return;if(L.livre>0){L.salva();if(j.motor.nome=='esquiva'&&this.dur-(this.tDis??-9)>.6){this.tDis=this.dur;this.conta(0,3)}return}
   let G=j.guardaDela;const v=p.clone().sub(de).setY(0);/* a defesa cobre a frente; quem chega pelas costas passa */if(G==3&&v.lengthSq()>.02&&Math.abs(dif(Math.atan2(-v.x,-v.z),j.h.raiz.rotation.y))>DEFESA.abre)G=0;L.guarda=G;
-  if(G==3){if(j.naHora&&fer!=3){muralha(j.fx,j.h,1,de);this.conta(0,6,1);this.aparei();return}if(fer==3)dano*=DEFESA.suprema/PASSA[3];else if(L.cansa(perto?9:dano/FOLEGO[this.A.h.id])){this.conta(0,6,0);this.quebra(de);return}}
+  if(G==3){if(j.naHora&&fer!=3){muralha(j.fx,j.h,1,de);this.conta(0,6,1);this.aparei();return}if(fer==3)dano*=DEFESA.suprema/PASSA[3];else if(L.cansa(rompe?9:dano/FOLEGO[this.A.h.id])){this.conta(0,6,0);this.quebra(de);return}}
   if(G==2){j.aoDano?.(p.clone().setY(1.5),0,false,false,2);this.conta(0,2);return}const n=L.fere(dano*(.94+Math.random()*.12)),fx=j.fx,q=p.clone().setY(1.1),d=p.clone().sub(de).setY(0);if(d.lengthSq()<.01)d.set(-Math.sin(j.h.raiz.rotation.y),0,-Math.cos(j.h.raiz.rotation.y));d.normalize();j.vida=L.frac;this.conta(n,G==3?7:G,forte);const x=this.A.fx;x.faiscas(q,5+f*4|0,5+f*2);x.disco('clarao',{pos:q,raio:.34+f*.14,dur:.14,chao:false});x.marca(q,f,forte,d);this.ao?.('dor',n);
   if(this.A.h.id=='kael'&&!L.caiu&&G!=3){const S=this.sg;if(fer==2&&S.cheia){S.zera();const h=L.fere(SANGUE.hemo*(.95+Math.random()*.1));j.vida=L.frac;hemorragia(x,q.clone());this.conta(h,5,true);this.ao?.('dor',h)}else S.abre(fer==3?SANGRIA.max:1)}
   if(L.caiu){this.vem.addScaledVector(d,8);j.fx.para=.14;this.perdeu();return}

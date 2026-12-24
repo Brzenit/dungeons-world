@@ -1,5 +1,5 @@
 import{V,clamp}from'./base.js';
-import{Lutador,ESQUIVA,PESO,CARGA,ESTOURO,DEFESA,RECARGA,PASSA,PRESO,FOLEGO,aindaBate}from'./luta.js';
+import{Lutador,PESO,CARGA,ESTOURO,DEFESA,RECARGA,PASSA,PRESO,FOLEGO,ROMPE,aindaBate}from'./luta.js';
 import{HEROIS}from'./dados.js';import{Sangria,SANGRIA}from'./sangria.js';
 import{DANO,PELE,SANGUE,RITMO,ARENA,MAXIMO}from'./amigo.js';
 /* Um bot que joga com um personagem de verdade no 1x1. Para o Versus ele é uma rede como as outras: responde onde está, que
@@ -71,7 +71,7 @@ export class Robo{
   if(sorte(dt*.5))this.lado*=-1;const q=l<2.6?yaw+Math.PI-this.lado*.9:l>5?yaw+this.lado*.5:yaw+this.lado*1.45;if(this.n!='correr'&&this.n!='andar'){this.toca(l<3.4?'correr':'andar')}this.vira(q,8,dt)}
  decide(dt,l,yaw){const r=R(),c=this.c,D=this.rec,K=this.vs.A.h.combos;
   if(this.L.pronta&&l<8.5&&sorte(dt*4)){this.L.gasta();this.a=yaw;this.toca('poder');this.espera=.4;return}
-  if(l<(this.h=='kael'?2.5:2.7)){this.a=yaw;if(!D.golpeperto&&r<.3){D.golpeperto=RECARGA.golpeperto*1.3;this.golpe('golpeperto',l,yaw)}else if(r<.45){this.toca('pular')}else if(r<.51&&j0(this))this.defende(entre(.25,.6));else this.golpe(K.chao[0],l,yaw);this.espera=0;return}
+  if(l<(this.h=='kael'?2.5:2.7)){this.a=yaw;/* a pessoa está atrás da guarda: levanta a dele um instante e quebra a dela */if(j0(this)&&this.vs.j.motor.nome=='defesa'&&sorte(c.defende)){this.defende(.05);return}if(!D.golpeperto&&r<.3){D.golpeperto=RECARGA.golpeperto*1.3;this.golpe('golpeperto',l,yaw)}else if(r<.45){this.toca('pular')}else if(r<.51&&j0(this))this.defende(entre(.25,.6));else this.golpe(K.chao[0],l,yaw);this.espera=0;return}
   if(this.pensa==null||(this.pensa-=dt)<=0){this.pensa=entre(.35,.8);
    if(l>4&&l<11&&!D.golpelonge&&r<.45){D.golpelonge=RECARGA.golpelonge*1.35;this.a=yaw;this.golpe('golpelonge',l,yaw);return}
    if(l<6.5&&!D.golpeperto&&r<.25){D.golpeperto=RECARGA.golpeperto*1.3;this.a=yaw;this.golpe('golpeperto',l,yaw);return}
@@ -87,22 +87,22 @@ export class Robo{
  olhaLua(M,dt){const h=this.hora??={};const H=h[this.vs.j.h.id]??=(M.m.evs.find(q=>q[1]=='eclipse')?.[0]??4.8)+ESTOURO,falta=H-M.t;if(falta>DANO.trava||!this.lua&&falta>0)this.lua={x:this.x,z:this.z};if(!this.jaLua&&falta<.3&&falta>0){this.jaLua=true;if(sorte(.12+this.c.defende*.65))this.susto=.001}}
  // a lâmina gigante ou a lua da pessoa acabou de cair
  minhaLua(){const a=this.lua;this.lua=null;if(!a||!this.vs.viva)return;if(Math.hypot(this.x-a.x,this.z-a.z)<DANO.raio+.1)this.leva(DANO.lua*(this.vs.j.h.id=='kael'?.9:1),true,3,3)}
- esquiva(yaw){if(!this.L.foge())return false;this.stun=0;this.combo=false;this.seguidos=this.soma=0;this.vem.set(0,0,0);this.L.livre=Math.max(this.L.livre,ESQUIVA.livra);this.a=yaw;this.ja=true;this.toca('esquiva');return true}
+ esquiva(yaw){if(!this.L.foge(this.presa))return false;this.stun=0;this.combo=false;this.seguidos=this.soma=0;this.vem.set(0,0,0);this.a=yaw;this.ja=true;this.toca('esquiva');return true}
  defende(dur,mirou){this.fresca=!!mirou&&this.vs.dur-(this.tDef??-9)>DEFESA.entre;this.segura=dur;this.toca('defesa')}
  escapa(yaw,l){const m=this.mov,t=this.t;if(this.n=='dano'?t<.24:!m.laco&&!this.livre()&&(this.guarda||t<.12||/pular|poder|caida|golpear/.test(this.n))||this.presa)return false;
   // o ataque de perto e a ultimate quebram a guarda: desses ele foge, se ainda tiver esquiva. O resto ele segura
-  const q=this.vs.j.motor.nome,rompe=/perto|poder/.test(q);if(this.L.esq&&!this.mirou&&(rompe||this.L.folego<.3||sorte(.2))){const s=sorte(.5)?1:-1;this.esquiva(sorte(.3)&&q!='poder'?yaw:yaw+Math.PI+s*entre(.3,1.4));this.ja=sorte(.5);return true}
+  const q=this.vs.j.motor.nome,rompe=ROMPE.has(q)||q=='poder';if(this.L.esq&&!this.mirou&&(rompe||this.L.folego<.3||sorte(.2))){const s=sorte(.5)?1:-1;this.esquiva(sorte(.3)&&q!='poder'?yaw:yaw+Math.PI+s*entre(.3,1.4));this.ja=sorte(.5);return true}
   if(this.n!='defesa'){this.a=yaw;this.defende(entre(.45,1),this.mirou)}return true}
- // atrás da espada: solta quando a pessoa para de bater, e devolve com a escudada
- naDefesa(dt,l,yaw){this.tDef=this.vs.dur;this.segura-=dt;if(/^golpe/.test(this.vs.j.motor.nome)&&l<4&&this.L.folego>.3)this.segura=Math.max(this.segura,.12);if(this.segura>0||this.t<DEFESA.minimo)return;if(l<3.2&&sorte(this.c.ousa))this.golpe(this.vs.A.h.combos[this.h=='kael'?'dash':'chao'][0],l,yaw);else this.toca('guarda')}
+ // atrás da espada: solta quando a pessoa para de bater, e devolve com o golpe que quebra a guarda
+ naDefesa(dt,l,yaw){this.tDef=this.vs.dur;this.segura-=dt;if(/^golpe/.test(this.vs.j.motor.nome)&&l<4&&this.L.folego>.3)this.segura=Math.max(this.segura,.12);if(this.segura>0||this.t<DEFESA.minimo)return;if(l<3.2&&sorte(this.c.ousa))this.golpe('golpeguarda',l,yaw);else this.toca('guarda')}
  /* ---------- o que ele leva ---------- */
  conta(n,c,u){this.depois.push(()=>this.vs.on&&this.vs.contou([0,n,c,u?1:0]))}
  // golpe da pessoa que encostou nele: mesmas contas de quem joga do outro lado
  bateram(ultimo,f){const j=this.vs.j,n=j.motor.nome;this.leva(DANO.corte*PELE[j.h.id]*f*(PESO[n]||1)*(ultimo?DANO.fim:1),ultimo||n=='golpeperto'&&f>1.3,f,ultimo?2:1)}
- leva(dano,forte,f,fer){const vs=this.vs,j=vs.j,L=this.L,e=j.h.raiz.position,perto=j.motor.nome=='golpeperto';if(!vs.viva||L.caiu)return;const d=V(this.x-e.x,0,this.z-e.z).normalize();
-  if(L.livre>0){if(this.n=='esquiva'&&vs.dur-(this.tDis??-9)>.6){this.tDis=vs.dur;this.conta(0,3)}j.marcado=false;return}
+ leva(dano,forte,f,fer){const vs=this.vs,j=vs.j,L=this.L,e=j.h.raiz.position,rompe=ROMPE.has(j.motor.nome);if(!vs.viva||L.caiu)return;const d=V(this.x-e.x,0,this.z-e.z).normalize();
+  if(L.livre>0){L.salva();if(this.n=='esquiva'&&vs.dur-(this.tDis??-9)>.6){this.tDis=vs.dur;this.conta(0,3)}j.marcado=false;return}
   let G=this.guarda;if(G==3&&Math.abs(dif(Math.atan2(-d.x,-d.z),this.a))>DEFESA.abre)G=0;L.guarda=G;if(G==2){this.conta(0,2);return}
-  if(G==3){if(this.t<DEFESA.perfeita&&this.fresca&&fer!=3){L.livre=.45;this.conta(0,6,1);this.segura=this.espera=0;return}if(fer==3)dano*=DEFESA.suprema/PASSA[3];else if(L.cansa(perto?9:dano/FOLEGO[j.h.id])){this.quebra(d);return}}
+  if(G==3){if(this.t<DEFESA.perfeita&&this.fresca&&fer!=3){L.livre=.45;this.conta(0,6,1);this.segura=this.espera=0;return}if(fer==3)dano*=DEFESA.suprema/PASSA[3];else if(L.cansa(rompe?9:dano/FOLEGO[j.h.id])){this.quebra(d);return}}
   const n=L.fere(dano*(.94+R()*.12));this.conta(n,G==3?7:G,forte);
   if(j.h.id=='kael'&&!L.caiu&&G!=3){const S=this.sg;if(fer==2&&S.cheia){S.zera();const h=L.fere(SANGUE.hemo*(.95+R()*.1));this.conta(h,5,true)}else S.abre(fer==3?SANGRIA.max:1)}
   if(L.caiu){this.cai(d);return}if(G==3){if(fer==3){L.cansa(9);this.quebra(d);return}L.livre=Math.max(L.livre,.06);this.vem.addScaledVector(d,forte?2.6:.8);return}
@@ -112,5 +112,5 @@ export class Robo{
  sangra(dt){const k=this.sg.passo(dt);if(!k||this.guarda==2)return;const L=this.L;L.guarda=0;const n=L.fere(SANGUE.gota*k*(.92+R()*.16));if(n)this.conta(n,4);if(L.caiu)this.cai(V())}
  cai(d){this.p++;this.vem.addScaledVector(d,8);this.toca('caida')}
  // a pessoa contou o que aconteceu com o golpe dele
- soube(n,c,u){if(!n&&c!=6)return;this.depois.push(()=>{const L=this.L;if(c==5){L.cura(SANGRIA.cura);return}if(c==6){const e=this.vs.j.h.raiz.position;if(u&&this.n!='poder'&&Math.hypot(e.x-this.x,e.z-this.z)<4.6){this.prendeu(PRESO.tonto);this.seguidos=this.soma=0;this.toca('tonto')}else if(!u)this.espera=0;return}if(c==4)return;this.pegou=c<2;L.ganha((u?CARGA.fim:CARGA.golpe)*(c==7?.6:1)*RITMO)})}
+ soube(n,c,u){if(!n&&c!=6)return;this.depois.push(()=>{const L=this.L;if(c==5)return;if(c==6){const e=this.vs.j.h.raiz.position;if(u&&this.n!='poder'&&Math.hypot(e.x-this.x,e.z-this.z)<4.6){this.prendeu(PRESO.tonto);this.seguidos=this.soma=0;this.toca('tonto')}else if(!u)this.espera=0;return}if(c==4)return;this.pegou=c<2;L.ganha((u?CARGA.fim:CARGA.golpe)*(c==7?.6:1)*RITMO)})}
 }
