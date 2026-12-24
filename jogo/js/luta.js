@@ -1,0 +1,30 @@
+/* Regras da luta. Nada aqui sabe se do outro lado tem um boneco ou outra pessoa: cada lado é um Lutador,
+   cada ataque é uma área com hora marcada, e julga() diz o que aconteceu. */
+export const ESQUIVA={livra:.40,perfeita:.42,folga:.55,seguidas:2,descanso:.75};
+// defesa: 0 nada, 1 golpe pesado saindo (vermelho), 2 suprema (azul). O número é quanto do dano ainda passa
+export const PASSA=[1,.2,0];
+// carga da suprema, de 0 a 1: quanto cada coisa enche. Na luta ela sai cheia e volta a zero; FORCA é quanto ela bate a mais ali
+export const CARGA={golpe:.011,fim:.035,perfeita:.07,contra:.05,dor:.05,segundo:.006},FORCA=3;
+// segundos até poder usar de novo cada ataque especial
+// quanto cada um bate a mais que um corte comum
+export const PESO={golpeperto:2,golpelonge:1.6,golpear1:.85,golpear2:.85,golpear3:.85};
+export const RECARGA={golpeperto:7,golpelonge:5};
+export class Lutador{
+ constructor(max){this.max=max;this.renova()}
+ renova(){this.vida=this.max;this.livre=0;this.levou=0;this.guarda=0;this.energia=0}
+ // enche a suprema; devolve true no instante em que ela fica pronta
+ ganha(q){const a=this.energia;this.energia=Math.min(1,a+q);return a<1&&this.energia>=1}
+ get pronta(){return this.energia>=1}
+ gasta(){if(!this.pronta)return false;this.energia=0;return true}
+ get frac(){return this.vida/this.max}
+ get caiu(){return this.vida<=0}
+ passo(dt){this.livre=Math.max(0,this.livre-dt)}
+ // tira vida e devolve quanto tirou de verdade
+ fere(n){const q=Math.min(this.vida,Math.max(0,Math.round(n*PASSA[this.guarda])));this.vida-=q;if(q)this.levou++;return q}
+}
+/* área: {forma:'roda',x,z,r} ou {forma:'faixa',x,z,yaw,l,w}, sempre no chão, em metros */
+export const dentro=(a,x,z,folga=0)=>{const dx=x-a.x,dz=z-a.z;if(a.forma=='roda')return Math.hypot(dx,dz)<=a.r+folga;const s=Math.sin(a.yaw),c=Math.cos(a.yaw),f=dx*s+dz*c,l=dx*c-dz*s;return f>-.4-folga&&f<a.l+folga&&Math.abs(l)<a.w/2+folga};
+// na hora do golpe: 'livre' se passou no meio da esquiva ou da cena do poder
+export const julga=(a,alvo,x,z)=>!dentro(a,x,z,.12)?'errou':alvo.livre>0?'livre':'acertou';
+// ao apertar a esquiva: falta pouco para o golpe e ela estava na área
+export const naHora=(a,falta,x,z)=>falta>=-.02&&falta<=ESQUIVA.perfeita&&dentro(a,x,z,ESQUIVA.folga);

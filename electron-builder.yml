@@ -1,0 +1,24 @@
+appId: com.dungeonsworld.jogo
+productName: Dungeons World
+copyright: Dungeons World
+directories: {output: saida, buildResources: construir}
+files: ["app/**", "jogo/**", "package.json"]
+asar: true
+electronLanguages: [pt-BR, en-US]
+electronFuses: {runAsNode: false, enableNodeOptionsEnvironmentVariable: false, onlyLoadAppFromAsar: true}
+win:
+  target: [{target: nsis, arch: [x64]}]
+  icon: construir/icon.ico
+# instala só para o usuário, sem pedir senha de administrador; as configurações ficam se a pessoa desinstalar
+nsis:
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Dungeons World
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  installerLanguages: [pt_BR]
+  language: "1046"
+  artifactName: Instalar-Dungeons-World.${ext}
+# para onde o jogo olha atrás de versão nova: entra na hora de construir (veja .github/workflows/instalador.yml)

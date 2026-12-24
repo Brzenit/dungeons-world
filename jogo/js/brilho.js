@@ -1,0 +1,29 @@
+import * as T from 'three';
+/* Brilho dos efeitos. Só o que é efeito (camada 1) entra na conta, com o corpo dela (camada 2) tapando o que está atrás,
+   então a luz vaza bonito em volta da foice sem lavar o céu nem a roupa. No fim entram as linhas de velocidade. */
+const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const CIMA='uniform sampler2D a,b;uniform vec2 p;varying vec2 v;';
+export const marcaFx=o=>{o.traverse(x=>x.layers.enable(1));return o},marcaCorpo=o=>o.traverse(x=>{if(x.isMesh&&![].concat(x.material).every(m=>m.isOutline))x.layers.enable(2)});
+export class Brilho{
+ constructor(r,fraco){this.r=r;this.div=fraco?5:4;this.n=fraco?4:5;this.forca=1;this.linhas=0;this.som=0;this.corte=-1;this.faixa=-1;this.rt=[];this.up=[];
+  this.q=new T.Mesh(new T.PlaneGeometry(2,2));this.q.frustumCulled=false;this.c=new T.OrthographicCamera(-1,1,1,-1,0,1);this.s=new T.Scene;this.s.add(this.q);
+  const m=(f,o={})=>new T.ShaderMaterial({vertexShader:VS,fragmentShader:CIMA+f,depthTest:false,depthWrite:false,uniforms:{a:{value:null},b:{value:null},p:{value:new T.Vector2}},...o});
+  this.desce=m('void main(){vec3 c=texture2D(a,v).rgb*4.;c+=texture2D(a,v+p*vec2(1.,1.)).rgb+texture2D(a,v+p*vec2(-1.,1.)).rgb+texture2D(a,v+p*vec2(1.,-1.)).rgb+texture2D(a,v-p).rgb;gl_FragColor=vec4(min(c/8.,vec3(6.)),1.);}');
+  this.sobe=m('void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){float s=i<2?1.:-1.,t=mod(float(i),2.)*2.-1.;c+=texture2D(b,v+p*vec2(s,t)).rgb*2.;}c+=texture2D(b,v+p*vec2(2.,0.)).rgb+texture2D(b,v-p*vec2(2.,0.)).rgb+texture2D(b,v+p*vec2(0.,2.)).rgb+texture2D(b,v-p*vec2(0.,2.)).rgb;gl_FragColor=vec4(texture2D(a,v).rgb+c/12.*.92,1.);}');
+  this.fim=m(`uniform float forca,linhas,escuro,tm,asp,corte,faixa;uniform vec3 cor;uniform vec2 foco;float h1(float x){return fract(sin(x*127.1)*43758.5453);}
+void main(){vec3 g=texture2D(a,v).rgb*forca;float mx=max(g.r,max(g.g,g.b))+1e-4;g*=(1.-exp(-mx*.8))/mx*.8;float al=max(g.r,max(g.g,g.b))*.35;vec2 d=(v-foco)*vec2(asp,1.);float r=length(d),an=atan(d.y,d.x);
+float q=floor(tm*15.),ce=an*31.8+q*.7,i=floor(ce),f=abs(fract(ce)-.5)*2.;float n=h1(i+q*17.),ini=mix(.95,.42,linhas)+n*.35;float l=step(.52,n)*smoothstep(ini,ini+.5,r)*(1.-smoothstep(.25,.95,f/max(.05,(r-ini)*2.2)))*min(1.,linhas*1.5);
+vec3 c=g+mix(cor,vec3(1.),.72)*l*.75;al=max(al,l*.6);al=max(al,escuro*smoothstep(.1,.9,r));
+// corte na tela: escurece tudo, um risco de luz atravessa e as duas metades se abrem
+if(corte>=0.){vec2 q=(v-.5)*vec2(asp,1.);q=mat2(.83,.558,-.558,.83)*q;float ca=mix(-1.5,1.6,1.-pow(1.-min(corte/.34,1.),2.)),pf=max(0.,1.-pow(abs(q.x)/1.35,2.)),ab=pow(clamp((corte-.46)/.54,0.,1.),2.6)*1.35,y=abs(q.y);float w=.0045+.004*pf,on=step(q.x,ca);float fora=smoothstep(ab-.004,ab+.004,y)*step(.0001,1.-ab*.74);float li=(1.-smoothstep(w*.4,w,abs(y-ab)))*on*pf;float gl=exp(-abs(y-ab)*mix(26.,9.,corte))*on*pf;float ch=exp(-length(q-vec2(ca,0.))*7.)*step(corte,.34);vec3 pr=mix(vec3(.018,.0,.045),cor*.20,exp(-y*3.)*on*pf*.7);c=mix(c,pr,fora);al=mix(al,1.,fora);c+=(vec3(1.,.95,1.)*li*1.2+mix(cor,vec3(1.),.35)*gl*.75+vec3(1.)*ch)*(1.-smoothstep(.86,1.,corte));al=max(al,li);}
+// faixa: três lâminas diagonais que varrem a tela na troca de plano
+if(faixa>=0.){vec2 q=(v-.5)*vec2(asp,1.);float x=q.x*.94+q.y*.34,L=.5*asp+.5;for(int i=0;i<3;i++){float k=float(i),fr=mix(-L-.3,L+.9,clamp(faixa*1.75-k*.07,0.,1.)),tr=mix(-L-.9,L+.3,clamp(faixa*1.75-.75+k*.05,0.,1.));float on=step(x,fr-k*.1)*step(tr+k*.1,x);vec3 co=i==0?cor*.55:i==1?vec3(.95,.85,1.):vec3(.018,.0,.045);c=mix(c,co,on);al=max(al,on);}}gl_FragColor=vec4(c,clamp(al,0.,1.));}`,{transparent:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,uniforms:{a:{value:null},b:{value:null},p:{value:new T.Vector2},forca:{value:1},linhas:{value:0},escuro:{value:0},corte:{value:-1},faixa:{value:-1},tm:{value:0},asp:{value:1},cor:{value:new T.Color('#c98cff')},foco:{value:new T.Vector2(.5,.5)}}});
+  this.oco=new T.MeshBasicMaterial({colorWrite:false})}
+ tam(w,h){const D=this.div;for(const x of[...this.rt,...this.up])x.dispose();this.rt=[];this.up=[];w=Math.max(64,w/D|0);h=Math.max(64,h/D|0);for(let i=0;i<this.n;i++){const o=(d)=>new T.WebGLRenderTarget(Math.max(4,w>>i),Math.max(4,h>>i),{type:T.HalfFloatType,depthBuffer:d,generateMipmaps:false});this.rt.push(o(i==0));if(i<this.n-1)this.up.push(o(false))}}
+ passe(m,a,b,alvo,t){const u=m.uniforms;u.a.value=a;u.b.value=b;if(t)u.p.value.set(1/t.width,1/t.height);this.q.material=m;this.r.setRenderTarget(alvo);this.r.render(this.s,this.c)}
+ desenha(cena,cam,dt,ativo){const r=this.r,tm=this.fim.uniforms.tm;tm.value+=dt;const lig=ativo&&this.forca>0&&this.rt.length;if(!lig&&this.linhas<.01&&this.som<.01&&this.corte<0&&this.faixa<0)return;
+  if(lig){const L=cam.layers.mask,au=r.shadowMap.autoUpdate,mw=cena.matrixWorldAutoUpdate,cc=r.getClearColor(this.k??=new T.Color).clone(),ca=r.getClearAlpha();r.shadowMap.autoUpdate=false;cena.matrixWorldAutoUpdate=false;r.setClearColor(0,1);r.setRenderTarget(this.rt[0]);r.clear();r.autoClear=false;
+   cam.layers.set(2);cena.overrideMaterial=this.oco;r.render(cena,cam);cena.overrideMaterial=null;cam.layers.set(1);r.render(cena,cam);cam.layers.mask=L;cena.matrixWorldAutoUpdate=mw;
+   for(let i=1;i<this.n;i++)this.passe(this.desce,this.rt[i-1].texture,null,this.rt[i],this.rt[i-1]);let u=this.rt[this.n-1];for(let i=this.n-2;i>=0;i--){this.passe(this.sobe,this.rt[i].texture,u.texture,this.up[i],u);u=this.up[i]}r.setClearColor(cc,ca);r.shadowMap.autoUpdate=au}
+  const f=this.fim.uniforms;f.forca.value=lig?this.forca*.21:0;f.linhas.value=this.linhas;f.escuro.value=this.som;f.corte.value=this.corte;f.faixa.value=this.faixa;f.asp.value=cam.aspect;r.autoClear=false;this.passe(this.fim,lig?this.up[0].texture:null,null,null);r.autoClear=true}
+}

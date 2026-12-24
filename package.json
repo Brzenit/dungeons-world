@@ -1,0 +1,22 @@
+{
+  "name": "dungeons-world",
+  "productName": "Dungeons World",
+  "version": "0.1.4",
+  "description": "Dungeons World, jogo de ação em estilo anime",
+  "author": "Dungeons World",
+  "private": true,
+  "main": "app/principal.js",
+  "scripts": {
+    "jogar": "electron .",
+    "instalador": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "js-yaml": "^5.6.1",
+    "playwright-core": "^1.66.1"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  }
+}

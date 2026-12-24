@@ -1,0 +1,52 @@
+# Monta o instalador num Windows de verdade, instala, abre o jogo e só então libera a versão.
+# Para lançar: mudar "version" no package.json e enviar para o ramo principal.
+name: Instalador
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: instalador
+jobs:
+  montar:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      DONO: ${{ github.repository_owner }}
+      REPO: ${{ github.event.repository.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22, cache: npm}
+      - name: Ver se a versão já saiu
+        id: v
+        shell: bash
+        run: |
+          V=v$(node -p "require('./package.json').version")
+          echo "v=$V" >> "$GITHUB_OUTPUT"
+          if gh release view "$V" >/dev/null 2>&1; then echo "nova=nao" >> "$GITHUB_OUTPUT"; else echo "nova=sim" >> "$GITHUB_OUTPUT"; fi
+      - run: npm ci
+      - name: Montar o instalador
+        shell: bash
+        run: node ferramentas/monta.js "$DONO" "$REPO"
+      - name: Instalar neste Windows
+        shell: pwsh
+        run: |
+          Start-Process -FilePath saida/Instalar-Dungeons-World.exe -ArgumentList '/S' -Wait
+          $e = Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter 'Dungeons World.exe' | Select-Object -First 1
+          if (-not $e) { throw 'o jogo não foi instalado' }
+          if (-not (Test-Path "$([Environment]::GetFolderPath('Desktop'))\Dungeons World.lnk")) { throw 'faltou o atalho na área de trabalho' }
+          Get-Process 'Dungeons World' -ErrorAction SilentlyContinue | Stop-Process -Force
+          "EXE=$($e.FullName)" | Out-File $env:GITHUB_ENV -Append
+      - name: Abrir o jogo instalado e jogar um pouco
+        shell: bash
+        run: node ferramentas/confere.js "$EXE"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: imagens-do-teste, path: conferido*.png, if-no-files-found: ignore}
+      - name: Liberar a versão
+        if: steps.v.outputs.nova == 'sim'
+        shell: bash
+        run: gh release create "${{ steps.v.outputs.v }}" saida/Instalar-Dungeons-World.exe saida/Instalar-Dungeons-World.exe.blockmap saida/latest.yml --target "$GITHUB_SHA" --title "Dungeons World ${{ steps.v.outputs.v }}" --notes-file NOVIDADES.md

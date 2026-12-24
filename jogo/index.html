@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Dungeons World</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="fontes/fontes.css">
+<link rel="stylesheet" href="css/estilo.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/loaders/GLTFLoader.js":"./lib/addons/GLTFLoader.js","three/addons/utils/BufferGeometryUtils.js":"./lib/addons/BufferGeometryUtils.js","three-vrm":"./lib/three-vrm.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="tela" tabindex="0" aria-label="Campo de treino em 3D com a Morgana"></canvas>
+<div id="numeros" aria-hidden="true"></div>
+<div id="veu" aria-hidden="true"></div>
+<main id="ui" hidden>
+ <button id="abre" class="corte" aria-label="Abrir o menu"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h11M4 18h16"/></svg><b>Menu</b><kbd data-k="KeyM">M</kbd></button>
+ <button id="duelo" class="corte" aria-pressed="false"><b>Duelo</b><kbd data-k="KeyB">B</kbd></button>
+ <button id="amigo" class="corte" aria-pressed="false"><b>1x1</b><kbd data-k="KeyV">V</kbd></button>
+ <button id="trava" class="corte" aria-pressed="false"><b>Travar câmera</b><kbd data-k="KeyP">P</kbd></button>
+ <button id="ritmo" class="corte" hidden></button>
+ <section id="sala" hidden aria-labelledby="salat"><h2 id="salat">1x1 com amigo</h2><p class="st" role="status"></p><ol><li>Abra o botão Compartilhar desta página e convide a conta Claude do seu amigo.</li><li>Ele abre o mesmo link, já com a conta dele, e aperta <kbd>V</kbd>.</li></ol><p class="nt">Enquanto espera, pode treinar à vontade. A luta começa sozinha.</p><button id="salax">Cancelar</button></section>
+ <p id="numerao" aria-live="assertive"></p>
+ <section id="rival" hidden aria-label="Vida do boneco"><p><b>Espantalho</b><i></i></p><div class="hp"><i class="perda"></i><i class="v"></i></div><div class="carga" aria-hidden="true"><i></i></div></section>
+ <p id="lance" aria-live="polite"><b></b><span></span></p>
+ <section class="vida" aria-label="Morgana, nível 90">
+  <span class="rosto"><img src="img/morgana.webp" alt=""></span>
+  <div><p><b>Morgana</b><i>Nv. 90</i></p><div class="hp"><i id="perda"></i><i id="hp"></i></div><span id="hpn">12.700 / 12.700</span></div>
+ </section>
+ <section class="acoes" aria-label="Jogar com ela">
+  <button data-a="poder" class="m"><svg viewBox="0 0 24 24"><path d="M19 14.500A8 8 0 1 1 10 4a6.500 6.500 0 0 0 9 10.500z"/><path d="M17 3l.8 2.200L20 6l-2.200.8L17 9l-.8-2.200L14 6l2.200-.8z"/></svg><kbd data-k="KeyE">E</kbd><span>Poder</span></button>
+  <button data-a="golpelonge" class="t"><svg viewBox="0 0 24 24"><path d="M15 4a8.500 8.500 0 1 0 5 11.500A7 7 0 1 1 15 4z"/><path d="M17 7l4-4M21 7V3h-4"/></svg><kbd data-k="KeyF">F</kbd><span>Lua que Volta, ataque de longe</span></button>
+  <button data-a="golpeperto" class="t"><svg viewBox="0 0 24 24"><path d="M4 9c3-6 13-6 16 0M20 15c-3 6-13 6-16 0"/><path d="M20 4v5h-5M4 20v-5h5"/><circle cx="12" cy="12" r="1.800"/></svg><kbd data-k="KeyR">R</kbd><span>Dança da Ceifadora, ataque de perto</span></button>
+  <button data-a="esquiva"><svg viewBox="0 0 24 24"><path d="M4 17c6 1 9-3 9-10 4 2 6 6 7 11M4 12c3 0 5-1 6-4"/></svg><kbd data-k="KeyQ">Q</kbd><span>Esquiva</span></button>
+  <button data-a="ataca" class="g"><svg viewBox="0 0 24 24"><path d="M6 21L17 5M17 5C12 1 6 3 3 9c5-3 9-3 13-1z"/></svg><kbd>Clique</kbd><span>Atacar</span></button>
+  <button data-a="pular"><svg viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6"/></svg><kbd data-k="Space">Espaço</kbd><span>Pular</span></button>
+ </section>
+ <p id="fala" aria-live="polite"><span lang="ja"></span><b></b></p>
+ <div id="joy" class="so-toque" aria-hidden="true"><i></i></div>
+ <p id="dica"><span><kbd data-k="WASD">WASD</kbd> corre</span><span><kbd data-k="KeyC">C</kbd> anda devagar</span><span><kbd data-k="ShiftLeft">Shift</kbd> voa na foice</span><span><kbd data-k="Space">Espaço</kbd> ou <kbd data-k="KeyQ">Q</kbd> e clique: outros combos</span><span><kbd data-k="KeyR">R</kbd> <kbd data-k="KeyF">F</kbd> especiais</span><span><kbd data-k="KeyB">B</kbd> duelo</span><span><kbd data-k="KeyP">P</kbd> trava a câmera</span></p>
+</main>
+<section id="menu" hidden role="dialog" aria-modal="true" aria-label="Menu da Morgana">
+ <div class="katakana" aria-hidden="true" lang="ja">モルガナ</div>
+ <div class="placa" aria-hidden="true"><i></i><div class="fita"><span></span></div></div>
+ <div class="abas" role="tablist" aria-label="Partes do menu"></div>
+ <button id="fecha" class="corte" aria-label="Fechar o menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+ <div id="painel" role="tabpanel" tabindex="-1"></div>
+</section>
+<section class="tocador" aria-label="Controle da animação">
+ <div class="linha"><strong id="nome">Guarda</strong><span id="tempo">0,00 s</span></div>
+ <input type="range" id="barra" min="0" max="1000" value="0" aria-label="Linha do tempo do movimento">
+ <div class="linha botoes">
+  <button id="volta" aria-label="Voltar um quadro"><svg viewBox="0 0 24 24"><path d="M17 6l-8 6 8 6zM7 6v12"/></svg></button>
+  <button id="pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="avanca" aria-label="Avançar um quadro"><svg viewBox="0 0 24 24"><path d="M7 6l8 6-8 6zM17 6v12"/></svg></button>
+  <div class="vel" role="group" aria-label="Velocidade"></div>
+  <button id="repete" aria-pressed="true" aria-label="Repetir"><svg viewBox="0 0 24 24"><path d="M5 11a7 7 0 0 1 12-4l2 2M19 4v5h-5M19 13a7 7 0 0 1-12 4l-2-2M5 20v-5h5"/></svg></button>
+ </div>
+</section>
+<section id="inicio" hidden aria-label="Tela inicial">
+ <div class="chapa" aria-hidden="true"></div>
+ <div class="ini"><h1 class="logo">Dungeons<br>World</h1><nav id="opcoes" aria-label="Tela inicial"></nav></div>
+ <div id="nova" hidden><span role="status"></span><button hidden></button></div>
+ <p class="cred credv"></p>
+</section>
+<p id="fps" hidden></p>
+<div id="corta" aria-hidden="true"><i></i><i></i><i></i></div>
+<section id="convite" hidden aria-label="Escolher heroína">
+ <p class="chama">Toque na carta para chamar</p>
+ <button id="carta" aria-label="Chamar a Morgana, Rainha do Andar Vazio">
+  <span class="face"><img src="img/carta.webp" alt="" width="600" height="900"><span class="mold" aria-hidden="true"></span><span class="brilho" aria-hidden="true"></span>
+   <span class="pe"><svg viewBox="0 0 24 24" aria-hidden="true" class="sel"></svg><b>Morgana</b><i>Rainha do Andar Vazio</i><span class="estrelas"></span></span></span>
+ </button>
+ <button id="semCena">Ir direto para o treino</button>
+ <p class="cred credv"></p>
+</section>
+<div id="cine" hidden><div class="faixa" aria-hidden="true"></div><div class="faixa b" aria-hidden="true"></div>
+ <div class="nomao" aria-hidden="true"><span class="estrelas"></span><b>Morgana</b><i>Rainha do Andar Vazio</i></div>
+ <p id="legenda" aria-live="polite"><span lang="ja"></span><b></b></p><button id="pula">Pular</button></div>
+<div id="super" aria-hidden="true"><i></i><i></i><p><b>Coroa da Meia-noite</b><span lang="ja">真夜中の冠</span></p></div>
+<div id="dor" aria-hidden="true"></div>
+<section id="fimluta" hidden role="dialog" aria-labelledby="fimt"><div><h2 id="fimt"></h2><p></p><button class="vai" id="denovo">Lutar de novo</button><button id="chega" class="liso">Voltar ao treino livre</button><button id="proInicio" class="liso">Ir para a tela inicial</button></div></section>
+<div id="clarao" aria-hidden="true"></div>
+<div id="carga"><div class="cx"><div class="logo">Dungeons World</div><div class="luas" aria-hidden="true"></div><p id="passo" role="status">Abrindo o campo de treino</p></div></div>
+<script>(()=>{const f=()=>{const p=document.getElementById('passo');if(p&&!window.jogo)p.textContent='Um arquivo do jogo não carregou. Recarregue a página; se continuar, avise.'};addEventListener('error',e=>{if(!e.target||e.target===window||e.target.type==='module')f()},true)})()</script>
+<script type="module" src="js/ui.js"></script>
+</body>
+</html>

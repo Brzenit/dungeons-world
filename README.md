@@ -1,0 +1,27 @@
+# Dungeons World
+
+Jogo de ação em estilo anime para Windows 64 bits.
+
+## Instalar
+
+1. Baixe o [Instalar-Dungeons-World.exe](https://github.com/leomadera22/dungeons-world/releases/latest/download/Instalar-Dungeons-World.exe) e execute.
+2. Se o Windows disser que o aplicativo é desconhecido, clique em **Mais informações** e em **Executar assim mesmo**.
+
+Depois disso o jogo procura versão nova sozinho quando abre. Quando ela terminar de baixar, clique em **Atualizar agora** na tela inicial ou apenas feche o jogo.
+
+## Teclas
+
+WASD anda, Shift voa na foice, clique ataca, Q esquiva, Espaço pula, R e F são os ataques especiais, E é a ultimate, P trava a câmera no mouse, L pausa, Esc abre as configurações e F11 troca a tela cheia.
+
+## Lançar uma versão
+
+1. Trazer o jogo da pasta de trabalho: `node ferramentas/traz.js ../dungeons-world`
+2. Aumentar `version` no `package.json` e escrever o `NOVIDADES.md`
+3. Enviar para o `main`. O GitHub monta, instala e abre o jogo num Windows, e só libera se passar.
+
+## Créditos
+
+- Vozes: VOICEVOX (o crédito da voz em uso aparece na tela inicial do jogo)
+- Modelos 3D: "Darkness Shibu" e "Vivi", CC0, com roupas e armas feitas para o jogo
+- three.js e three-vrm (MIT), Electron (MIT)
+- Fontes Barlow, Barlow Condensed e Dela Gothic One (SIL Open Font License 1.1)

@@ -1,0 +1,47 @@
+import * as T from 'three';
+import{V,C,clamp,lerp}from'./base.js';
+/* Pisadas da Morgana: três jeitos de o chão responder ao passo dela. Cada uma junta um desenho no chão e lascas que pulam. */
+export const PISADAS=[
+ {id:'fenda',nome:'Fenda',desc:'O chão racha em roxo e pula lasca de pedra a cada passo.'},
+ {id:'vidro',nome:'Cristal',desc:'Um piso de cristal acende debaixo do pé, trinca e se desfaz subindo.'},
+ {id:'luar',nome:'Lua',desc:'Uma lua crescente nasce no passo e quebra em pedaços de sombra e pena.'}];
+// células irregulares: x distância até a rachadura, y número da célula, zw direção do centro da célula
+export const CELULAS=`vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+vec4 vo(vec2 x){vec2 n=floor(x),f=fract(x),mg,mr;float md=8.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j)),r=g+h2(n+g)*.86+.07-f;float d=dot(r,r);if(d<md){md=d;mr=r;mg=g;}}md=8.;for(int j=-2;j<=2;j++)for(int i=-2;i<=2;i++){vec2 g=mg+vec2(float(i),float(j)),r=g+h2(n+g)*.86+.07-f;if(dot(mr-r,mr-r)>1e-5)md=min(md,dot(.5*(mr+r),normalize(r-mr)));}return vec4(md,h1(n+mg+.5),n+mg+h2(n+mg)*.86+.07);}`;
+// t vai de 0 a 1, k é a semente do passo, u vai de -1 a 1
+export const CHAO={
+ fenda:`float r=length(u),an=atan(u.y,u.x);float nb=fb(u*2.3+k*9.);float ab=1.-pow(1.-min(t*7.,1.),3.);
+vec2 w2=vec2(rn(u*4.2+k*40.),rn(u*4.2+k*40.+9.))-.5;w2+=(vec2(rn(u*11.+k*70.),rn(u*11.+k*70.+5.))-.5)*.35;vec2 uq=u+w2*.34;float sn=sin(k*6.),cs=cos(k*6.);vec2 pl=vec2(atan(uq.y,uq.x)*1.27+k*8.,log(length(uq)+.09)*1.15);vec4 v=vo(mix(uq*2.5,pl*1.25,.0)+k*17.);vec4 v2=vo(uq*5.6+k*31.);float raio=abs(fract(pl.x)-.5)*length(uq)*.8;float rk=step(.28,h1(vec2(floor(pl.x),k)));v.x=min(v.x,mix(9.,raio+.004+.10*(1.-smoothstep(.02,.2,length(uq))),rk));float R=(.62+.55*nb)*ab;float den=1.-smoothstep(R-.28,R,r);float so=1.-smoothstep(.45,1.,t);
+float lg=mix(.085,.018,smoothstep(0.,.85,r))*(1.-smoothstep(.35,1.,t)*.75);float ra=(1.-smoothstep(lg*.35,lg,v.x))*den;float rf=(1.-smoothstep(.012,.05,v2.x))*den*(1.-smoothstep(.1,.55,r))*.7;float gl=exp(-v.x*13.)*den;
+float qn=exp(-t*7.);vec3 cq=mix(cor*vec3(.62,.35,.95),vec3(1.,.86,1.),qn*.85+.12);float bra=max(ra,rf);
+c=cq*bra*(1.05+qn*.95)*so+cor*vec3(.55,.25,.95)*gl*(.42+qn*.7)*so;float esc=den*(1.-smoothstep(.5,1.,t))*.5*(1.-r*.6)*step(.32,v.y+.25*(1.-r));c=c+vec3(.045,.01,.09)*esc;al=clamp(esc+bra*.35*so,0.,.9);`,
+ vidro:`float r=length(u);vec4 v=vo(u*2.9+k*23.);vec2 ce=(v.zw-k*23.)/2.9;float rc=length(ce);float na=step(rc,.86);float ap=smoothstep(rc*.55,rc*.55+.05,t*4.6);float so=.34+v.y*.5+(1.-rc)*.08;float q=clamp((t-so)/.2,0.,1.);
+float bo=smoothstep(.0,.03+.3*q,v.x-.35*q*.32);float mi=na*ap*(1.-q*q);float fa=(.5+.5*sin(v.y*40.+u.x*3.-u.y*2.));float cl=exp(-t*9.);float cr=exp(-pow((t*2.6-rc-v.y*.12)*6.,2.));
+float ar=(1.-smoothstep(.016,.045,v.x))*(1.-smoothstep(.86,1.02,r));vec3 vd=mix(cor*vec3(.30,.14,.62),cor*vec3(.85,.62,1.1),fa*.55+v.y*.25);
+c=vd*bo*mi*(.46+cl*.45)+mix(cor*vec3(.8,.55,1.1),vec3(1.),.32)*(ar*mi*.8+bo*mi*cr*.55);c+=mix(cor,vec3(1.),.4)*exp(-abs(r-t*3.)*22.)*(1.-smoothstep(.1,.34,t))*.7;al=clamp(bo*mi*.42+ar*mi*.2,0.,.8);`,
+ luar:`float qb=smoothstep(.3,1.,t);vec4 v=vo(u*3.3+k*11.);vec2 ce=(v.zw-k*11.)/3.3;float vi=v.y*6.283;vec2 dv=(normalize(ce+.001)*.24+vec2(cos(vi),sin(vi))*.1)*qb;vec2 p=u-dv;vec4 v1=vo(p*3.3+k*11.);float ig=step(abs(v1.y-v.y),.001);p=mix(u,p,ig);
+float r=length(p),r2=length(p-vec2(.22,.10));float en=1.-pow(1.-min(t*6.,1.),3.);float an=atan(p.y,p.x);float rev=smoothstep(-.05,.05,en*3.3-abs(an));
+float lu=(1.-smoothstep(.56,.575,r))*smoothstep(.45,.47,r2);float an1=(1.-smoothstep(.008,.022,abs(r-.70)))*rev;float an2=(1.-smoothstep(.004,.012,abs(r-.78)))*rev;float mk=(1.-smoothstep(.02,.035,abs(r-.74)))*step(.8,cos(an*8.));
+float pt=(1.-smoothstep(.0,.02+.09*qb,.10*qb-v1.x))*(1.-smoothstep(.55+v.y*.3,.72+v.y*.28,t));float br=(1.-smoothstep(.01,.03,v1.x))*smoothstep(.16,.3,t);float cl=exp(-t*8.);float n=fb(p*4.+k*5.);
+vec3 cu=mix(cor*vec3(.75,.5,1.05),vec3(1.,.92,1.),.35+cl*.6);c=(cu*lu*(.7+.35*n)*(1.-br*.85)+cu*(an1+an2*.6+mk*.7)*.85)*pt*en;float so=(1.-smoothstep(.4,.95,length(u)))*(1.-smoothstep(.4,1.,t))*en;c+=cor*vec3(.35,.12,.75)*pow(max(0.,1.-length(u)),1.6)*(.35+cl)*(1.-smoothstep(.3,.9,t));al=clamp(so*.5+lu*pt*.35,0.,.85);`};
+/* lascas em 3D: pedra com brasa roxa, cristal e sombra */
+const NC=260,mt=new T.Matrix4,q=new T.Quaternion,ev=V(),eixo=V();
+export class Lascas{constructor(cena){this.l=[];const g=new T.InstancedBufferGeometry,b=new T.IcosahedronGeometry(1,0),p=b.attributes.position;// pedaço irregular, sempre facetado
+  const chave={};for(let i=0;i<p.count;i++){const k=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>v.toFixed(2)).join();const e=chave[k]??=[.6+Math.random()*.7,.55+Math.random()*.8,.35+Math.random()*.6];p.setXYZ(i,p.getX(i)*e[0],p.getY(i)*e[1],p.getZ(i)*e[2])}b.computeVertexNormals();g.setAttribute('position',p);g.setAttribute('normal',b.attributes.normal);
+  this.m=new Float32Array(NC*16);this.c=new Float32Array(NC*4);for(let i=0;i<4;i++);const ib=this.ib=new T.InstancedInterleavedBuffer(this.m,16,1).setUsage(T.DynamicDrawUsage);for(let i=0;i<4;i++)g.setAttribute('m'+i,new T.InterleavedBufferAttribute(ib,4,i*4));this.ac=new T.InstancedBufferAttribute(this.c,4).setUsage(T.DynamicDrawUsage);g.setAttribute('c',this.ac);this.g=g;
+  const mat=new T.ShaderMaterial({vertexShader:'attribute vec4 m0,m1,m2,m3,c;varying vec3 n;varying vec4 k;varying vec3 vi;varying float h;void main(){mat4 M=mat4(m0,m1,m2,m3);n=normalize(mat3(M)*normal);k=c;vec4 w=M*vec4(position,1.);h=position.y;vi=normalize(cameraPosition-w.xyz);gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying vec3 n;varying vec4 k;varying vec3 vi;varying float h;void main(){vec3 N=normalize(n);float l=smoothstep(-.1,.35,dot(N,normalize(vec3(.4,.8,.5))));float ri=pow(1.-abs(dot(N,vi)),2.);float t=k.a;vec3 pedra=mix(vec3(.10,.05,.17),vec3(.34,.20,.48),l)+k.rgb*(ri*.9+smoothstep(.1,-.8,h)*.9);vec3 cris=mix(k.rgb*.55,mix(k.rgb,vec3(1.),.55),l)+vec3(1.)*ri*.5;vec3 som=vec3(.05,.01,.10)+k.rgb*ri*1.3;gl_FragColor=vec4(t<.5?pedra:t<1.5?cris:som,1.);}'});
+  this.o=new T.Mesh(g,mat);this.o.frustumCulled=false;cena.add(this.o)}
+ poe(o){if(this.l.length<NC)this.l.push({p:V(),v:V(),t:0,vida:.8,tam:.04,forma:V(1,1,1),r:Math.random()*6.3,vr:(Math.random()-.5)*16,e:V(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),g:9,ar:.6,tipo:0,cor:C('#b45cff'),...o})}
+ passo(dt){const L=this.l;for(let i=L.length-1;i>=0;i--){const a=L[i];a.t+=dt;if(a.t>a.vida){L[i]=L[L.length-1];L.pop();continue}if(a.t<0)continue;a.v.multiplyScalar(Math.exp(-a.ar*dt));a.v.y-=a.g*dt;a.p.addScaledVector(a.v,dt);a.r+=a.vr*dt;const ch=a.tam*.5;if(a.p.y<ch&&a.v.y<0){a.p.y=ch;a.v.y*=-.32;a.v.x*=.55;a.v.z*=.55;a.vr*=.5}}
+  L.forEach((a,i)=>{const u=clamp(a.t/a.vida),s=a.t<0?0:a.tam*Math.min(1,u*14)*(1-Math.pow(u,3));q.setFromAxisAngle(a.e,a.r);ev.copy(a.forma).multiplyScalar(Math.max(s,1e-5));mt.compose(a.p,q,ev).toArray(this.m,i*16);this.c.set([a.cor.r,a.cor.g,a.cor.b,a.tipo],i*4)});this.g.instanceCount=L.length;this.o.visible=L.length>0;this.ib.needsUpdate=true;this.ac.needsUpdate=true}
+ limpa(){this.l.length=0}}
+const al=(a,b)=>a+Math.random()*(b-a);
+// f: força do passo (andar .8, correr 1, pouso 1.7)
+export function pisa(fx,tipo,p,yaw,f,cor,frente){const chao=p.clone().setY(.026+Math.random()*.006),k=Math.random();const dir=(e)=>{const a=al(0,6.283);return V(Math.sin(a)*e,0,Math.cos(a)*e)};
+ if(tipo=='fenda'){fx.disco('fenda',{pos:chao,raio:.62*f,dur:1.25,cor,k0:k,giro:al(0,6.28)});const n=Math.round(7*f);for(let i=0;i<n;i++){const d=dir(1);fx.lascas.poe({p:chao.clone().addScaledVector(d,al(.05,.26)*f),v:d.multiplyScalar(al(.4,1.3)*f).add(V(0,al(1.3,2.9)*Math.sqrt(f),0)).addScaledVector(frente,-.5),tam:al(.018,.05)*Math.sqrt(f),forma:V(1,al(.5,.9),al(.6,1)),cor,vida:al(.55,.95),tipo:0})}
+  for(let i=0;i<5*f;i++)fx.part.poe({p:chao.clone().add(dir(.12)).setY(.06),v:dir(.5).add(V(0,al(.6,1.6),0)),vida:al(.35,.7),tam:al(.04,.09),cor:cor.clone().lerp(C('#fff'),al(0,.5)),ar:2.4,tipo:0});fx.fumaca(chao,Math.round(3*f),.55*f,'#3a1f58',.26*f)}
+ if(tipo=='vidro'){f*=.85;fx.disco('vidro',{pos:chao,raio:.58*f,dur:1.3,cor,k0:k,giro:al(0,6.28)});const n=Math.round(8*f);for(let i=0;i<n;i++){const d=dir(1);fx.lascas.poe({p:chao.clone().addScaledVector(d,al(.08,.42)*f),v:d.multiplyScalar(al(.05,.3)).add(V(0,al(.35,.95),0)),g:-.25,ar:1.1,tam:al(.016,.04)*Math.sqrt(f),forma:V(al(.5,.8),al(1.2,2.1),al(.4,.7)),cor:cor.clone().lerp(C('#fff'),al(.05,.4)),vida:al(.6,1.05),t:-al(.12,.4),vr:al(-6,6),tipo:1})}
+  for(let i=0;i<4*f;i++)fx.part.poe({p:chao.clone().add(dir(al(.05,.4)*f)).setY(.08),v:V(0,al(.3,.9),0),vida:al(.4,.8),tam:al(.05,.13),tipo:2,cor:cor.clone().lerp(C('#fff'),.6),ar:1,vr:2})}
+ if(tipo=='luar'){fx.disco('luar',{pos:chao,raio:.66*f,dur:1.35,cor,k0:k,giro:yaw+Math.PI/2+al(-.25,.25)});const n=Math.round(5*f);for(let i=0;i<n;i++){const d=dir(1);fx.lascas.poe({p:chao.clone().addScaledVector(d,al(.15,.42)*f),v:d.multiplyScalar(al(.2,.6)).add(V(0,al(.5,1.3),0)),g:.6,ar:1.3,tam:al(.018,.042)*Math.sqrt(f),forma:V(1,al(.25,.5),al(.7,1.2)),cor,vida:al(.6,1),t:-al(.2,.42),tipo:2})}
+  for(let i=0;i<3*f;i++){const d=dir(1);fx.part.poe({p:chao.clone().addScaledVector(d,.2*f).setY(.08),v:d.multiplyScalar(.7).add(V(0,al(.8,1.6),0)),vida:al(.7,1.2),tam:al(.07,.13),tam1:.04,tipo:1,ad:0,cor:C(Math.random()<.6?'#1d1030':'#7a3fd0'),g:1.1,ar:2,vr:al(-4,4),gira:al(3,7),al:.95})}}
+}

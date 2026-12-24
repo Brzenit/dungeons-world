@@ -1,0 +1,126 @@
+import * as T from 'three';
+import{GLTFLoader}from'three/addons/loaders/GLTFLoader.js';
+import{VRMLoaderPlugin}from'three-vrm';
+import{V,C,clamp,lerp,suave,Peca,toon,contorno,halo,VEL_ATAQUE}from'./base.js';
+import{Tecido}from'./tecido.js';
+import{TRAJES}from'./trajes.js';
+import{Saia}from'./saia.js';
+import{arredonda}from'./malha.js';
+import{fazArma}from'./armas.js';
+import{GOLPES,quadro,resolve}from'./golpes.js';
+import{Motor}from'./danca.js';
+import{MOVIMENTOS as MORGANA,COMBOS as CM}from'./morgana.js';
+const DANCA={morgana:MORGANA},COMBOS={morgana:CM};
+const L=new GLTFLoader();L.register(p=>{p.textureLoader=new T.TextureLoader(p.options.manager);return new VRMLoaderPlugin(p)});
+// modelo separado em malha (JSON) e texturas (.webp); aqui ele volta a ser um pacote só, na memória
+const busca=async(u,f)=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r[f]()};
+const junta=async id=>{const{gltf,dados}=await busca(`modelos/${id}.json`,'json');await Promise.all(gltf.images.map(async i=>{i.uri=URL.createObjectURL(await busca(i.uri,'blob'))}));
+ const bin=Uint8Array.from(atob(dados),c=>c.charCodeAt(0));let js=new TextEncoder().encode(JSON.stringify(gltf));const n=js.length+(-js.length&3),out=new Uint8Array(28+n+bin.length),d=new DataView(out.buffer);out.fill(32,20,20+n);
+ [0x46546c67,2,out.length,n,0x4e4f534a].forEach((v,i)=>d.setUint32(i*4,v,true));out.set(js,20);d.setUint32(20+n,bin.length,true);d.setUint32(24+n,0x4e4942,true);out.set(bin,28+n);return out.buffer};
+const buscas={};const baixa=id=>buscas[id]??=junta(id).catch(e=>{delete buscas[id];throw e});
+export const aquece=u=>baixa(u).catch(()=>{});
+/* ---------- animações ---------- */
+let anim;export async function carregaAnim(){if(anim)return anim;const j=await(await fetch('modelos/animacoes.json')).json();const n=j.ossos.length;for(const c of Object.values(j.clipes)){c.q=Float32Array.from(c.q,v=>v/1e4);c.h=Float32Array.from(c.h,v=>v/1e4)}anim=j;return j}
+const va=V(),vb=V(),vc=V(),mt=new T.Matrix4;
+// y: para onde aponta a ponta; x: lado do fio; d: escorrega a pegada ao longo do cabo
+const DIR={espada:{y:[-.42,-.72,.42],x:[-.6,.5,.5]},katana:{y:[-.5,-.42,-.62],x:[-.4,.8,0]},espadao:{y:[-.3,.62,-.72],x:[.93,.36,0],d:.02},cajado:{y:[-.03,1,.06],x:[1,0,0],d:-.05},foice:{y:[-.05,1,-.04],x:[.75,0,.65],d:-.1},arco:{y:[.16,.97,-.1],x:[.45,0,-.9]}};
+const PAI={hips:null,spine:'hips',chest:'spine',head:'chest'};for(const s of['left','right'])Object.assign(PAI,{[s+'UpperArm']:'chest',[s+'LowerArm']:s+'UpperArm',[s+'Hand']:s+'LowerArm',[s+'UpperLeg']:'hips',[s+'LowerLeg']:s+'UpperLeg',[s+'Foot']:s+'LowerLeg',[s+'Toes']:s+'Foot'});
+import{INDICE}from'./danca.js';const RAS=INDICE.r,DES=INDICE.g;
+const qa=new T.Quaternion,qb=new T.Quaternion,eu=new T.Euler,G=Math.PI/180;
+// lê um clipe no tempo t e devolve rotações locais por osso
+function leClipe(nome,t,laco,out){const c=anim.clipes[nome],n=anim.ossos.length;t=laco?((t%c.t)+c.t)%c.t:clamp(t,0,c.t);const f=t/c.t*(c.n-1),i=Math.min(c.n-1,f|0),k=Math.min(c.n-1,i+1),a=f-i,mundo=leClipe.m??={};
+ for(let b=0;b<n;b++){const o=anim.ossos[b],q=mundo[o]??=new T.Quaternion;q.fromArray(c.q,(i*n+b)*4);qb.fromArray(c.q,(k*n+b)*4);q.slerp(qb,a).normalize()}
+ for(let b=0;b<n;b++){const o=anim.ossos[b],l=out[o]??=new T.Quaternion;l.copy(mundo[o]);if(PAI[o])l.premultiply(qa.copy(mundo[PAI[o]]).invert())}
+ out.y=lerp(c.h[i*3+1],c.h[k*3+1],a);return out}
+// ajuste: o boneco original é cabeçudo e de braços abertos; fecha os braços para proporção de anime
+function afina(o,corr){for(const[s,k]of[['left',-1],['right',1]]){eu.set(0,0,k*corr*G);o[s+'UpperArm'].premultiply(qa.setFromEuler(eu))}return o}
+/* ---------- herói ---------- */
+export class Heroi{
+ constructor(id,v){this.id=id;this.combos=COMBOS[id];this.vrm=v;this.raiz=new T.Group;this.raiz.add(v.scene);v.scene.rotation.y=Math.PI;this.t=Math.random()*9;this.pose={};this.de={};this.mix=1;this.dur=.2;this.estado='pose';this.tc=0;this.panos=[];this.ligas={};this.pisca=2;this.rosto={};this.alvoRosto={};
+  const h=v.humanoid;this.n={};this.o={};for(const b of Object.keys(h.humanBones)){this.n[b]=h.getNormalizedBoneNode(b);this.o[b]=h.getRawBoneNode(b)}this.quadril=this.n.hips.position.clone();
+  v.scene.updateMatrixWorld(true);this.rep={};for(const b in this.o)if(this.o[b])this.rep[b]=this.o[b].getWorldPosition(V());this.materiais();
+  // saia com peso (não sobe até a cintura) e mangas menos nervosas
+  for(const j of v.springBoneManager?.joints??[]){const n=j.bone.name,s=j.settings;if(/Skirt/.test(n)){s.stiffness=1.25;s.dragForce=.42;s.gravityPower=.55;s.gravityDir.set(0,-1,0)}else if(/Sleeve/.test(n)){s.stiffness=.9;s.dragForce=.3;s.gravityPower=.2}}
+  // busto sem mola: na velocidade ela empurrava a pele para fora da roupa
+  for(const j of[...(v.springBoneManager?.joints??[])])if(/Bust/.test(j.bone.name))v.springBoneManager.deleteJoint(j);// cabelo no formato do corte: nada de mola, só a ponta das mechas cede alguns graus
+  this.mechas=[];if(id=='morgana'){const T_=v.springBoneManager,mapa=new Map;for(const j of[...T_.joints])if(/Hair/.test(j.bone.name)){let n=0,p=j.bone;while(/Hair/.test(p.parent?.name||'')){n++;p=p.parent}const l=mapa.get(p)??mapa.set(p,[]).get(p);l[n]=j.bone;T_.deleteJoint(j)}const cb=this.o.head.getWorldPosition(V());for(const[,l]of mapa){const y0=l[0].getWorldPosition(V()).y,y1=l[l.length-1].getWorldPosition(V()).y,franja=l.length<4&&this.o.head.worldToLocal(l[0].getWorldPosition(V())).z*-1>.03&&y1>cb.y+.03;l.forEach((b,i)=>{const k=(franja?.22:1)*[0,.12,.5,.8][Math.min(3,i+(4-Math.max(3,l.length)))];if(k)this.mechas.push({b,q:b.quaternion.clone(),k})})}this.vm=[V(),V()]}
+  this.fios=[...(v.springBoneManager?.joints??[])].filter(j=>/Skirt|Sleeve/.test(j.bone.name)).map(j=>({s:j.settings,g:j.settings.gravityPower,k:/Skirt/.test(j.bone.name)?.05:.03,st:j.settings.stiffness,f:Math.random()*6.3}));this.ar=V();this.pAnt=null}
+ materiais(){this.pontos=[];this.vrm.scene.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;const ms=[].concat(o.material);for(const m of ms){if(!m.isMToonMaterial)continue;const n=m.name,pele=/SKIN/.test(n),cab=/HAIR/.test(n),olho=/EYE/.test(n),face=/FACE/.test(n)||/_Face_/.test(n);
+   if(m.isOutline){m.outlineWidthMode='worldCoordinates';m.outlineWidthFactor=face?.0011:cab?.0016:.0019;m.outlineColorFactor=C(pele?'#7a3a38':cab?'#2a1a34':'#2a1c30');m.outlineLightingMixFactor=0;if(olho)m.outlineWidthFactor=0;m.needsUpdate=true}m.ignoreVertexColor=true;if(/HairBack/.test(n)){m.transparent=false;m.depthWrite=true;m.alphaTest=.5}
+   m.normalMap=null;m.emissive?.set(0);m.shadeColorFactor=C(pele?'#f7b8a4':cab?'#a894d0':'#9a8cc0');if(olho||(/FACE/.test(n)))m.shadeColorFactor=/Eyeline|Eyelash/.test(n)?m.color.clone().multiplyScalar(.85):C('#ffffff');
+   m.shadingToonyFactor=cab?.9:.94;m.shadingShiftFactor=/_Face_/.test(n)?.28:pele?.05:-.04;m.giEqualizationFactor=.9;m.matcapTexture=null;m.parametricRimColorFactor=C('#fff').multiplyScalar(olho||face?0:pele?.1:.2);m.parametricRimFresnelPowerFactor=4.5;m.parametricRimLiftFactor=.02;m.rimLightingMixFactor=1;if(/CLOTH/.test(n)){m.parametricRimFresnelPowerFactor=7;m.parametricRimColorFactor=C('#8a78c0').multiplyScalar(.2)}if(m.map)m.map.anisotropy=4}o.castShadow=!olhoSo(ms)});
+  if(this.id=='morgana')this.vrm.scene.traverse(o=>{if(!o.isSkinnedMesh||!/Body_00_SKIN/.test([].concat(o.material)[0].name))return;const p=o.geometry.attributes.position,n=p.count,c=new Float32Array(n*3).fill(1),ps=[.05,.032,.075],y1=this.rep.hips.y+.09,y0=this.rep.leftLowerLeg.y+.16;for(let i=0;i<n;i++){const y=p.getY(i);if(y<y1&&y>y0&&Math.abs(p.getX(i))<.24)c.set(ps,i*3)}o.geometry.setAttribute('color',new T.BufferAttribute(c,3));for(const m of[].concat(o.material)){m.ignoreVertexColor=false;m.vertexColors=true;m.needsUpdate=true}});
+  // guarda os pontos da roupa na pose T para medir cintos e golas (já virados para +Z)
+  this.vrm.scene.traverse(o=>{if(!o.isSkinnedMesh)return;const n=[].concat(o.material)[0].name;if(!/CLOTH|Body/.test(n))return;const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++)this.pontos.push([-p.getX(i),p.getY(i),-p.getZ(i),/Tops/.test(n)?1:/Bottoms/.test(n)?2:/Shoes/.test(n)?3:0])})}
+ // âncora num osso: grupo com +Z para frente e +X para a esquerda do herói, na posição de repouso do mundo
+ liga(osso,obj,pos){const g=new T.Group;g.rotation.y=Math.PI;const r=this.rep[osso];if(pos)g.position.set(-(pos[0]-r.x),pos[1]-r.y,-(pos[2]-r.z));if(obj)g.add(obj);this.o[osso].add(g);return g}
+ // raio da silhueta ao redor de um eixo, por ângulo
+ mede({eixo='y',em,cx=0,cz=0,cy=0,alt=.02,lim=.4,tipos,lado,n=36}){const r=new Float32Array(n);for(const p of this.pontos){if(lado&&p[0]*lado<.004)continue;if(tipos&&!tipos.includes(p[3]))continue;const h=eixo=='y'?p[1]:p[0];if(Math.abs(h-em)>alt)continue;const a=eixo=='y'?p[0]-cx:p[1]-cy,b=p[2]-cz,d=Math.hypot(a,b);if(d>lim)continue;let k=Math.floor((Math.atan2(a,b)/6.28319+1)*n)%n;for(const q of[k,(k+1)%n])r[q]=Math.max(r[q],d)}
+  for(let v=0;v<n;v++)for(let i=0;i<n;i++)if(!r[i])r[i]=Math.max(r[(i+1)%n],r[(i+n-1)%n]);const s=r.slice();for(let i=0;i<n;i++)r[i]=Math.max(s[i],(s[(i+n-1)%n]+s[(i+1)%n]+s[(i+2)%n]+s[(i+n-2)%n])/4);const s2=r.slice();for(let i=0;i<n;i++)r[i]=(s2[(i+n-1)%n]+s2[i]*2+s2[(i+1)%n])/4;return r}
+ // cinta que veste a medida: devolve geometria em torno do eixo
+ cinta(op){const{em,h=.04,esp=.008,folga=.006,cx=0,cz=0,cy=0,eixo='y',abre=0,ini=0,fim=1,onda}=op,r=this.mede(op),n=72,ps=[],ix=[],R=u=>{const f=u*r.length,i=f|0;return lerp(r[i%r.length],r[(i+1)%r.length],f-i)};
+  const sec=[[-.5,0],[-.5,1],[.5,1],[.5,0]];for(let i=0;i<=n;i++){const u=(ini+(fim-ini)*i/n+1)%1,a=u*6.28319,rr=R(u)+folga;for(const[y,k]of sec){const q=rr+k*esp+(y>0?abre:0),yy=y*h+(onda?onda(a,y):0);ps.push(...(eixo=='y'?[cx+Math.sin(a)*q,em+yy,cz+Math.cos(a)*q]:[em+yy,cy+Math.sin(a)*q,cz+Math.cos(a)*q]))}}
+  for(let i=0;i<n;i++)for(let k=0;k<4;k++){const a=i*4+k,b=i*4+(k+1)%4,c=a+4,d=b+4;eixo=='y'?ix.push(a,c,b,b,c,d):ix.push(a,b,c,b,d,c)}
+  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setIndex(ix);const f=g.toNonIndexed();f.computeVertexNormals();return f}
+ raioEm(op,ang){const r=this.mede(op),i=Math.round(((ang/6.28319)+1)*r.length)%r.length;return r[i]}
+ // coloca peça construída em coordenadas do corpo em repouso
+ veste(osso,peca,w){const o=peca.isObject3D?peca:peca.fim(w);const g=this.liga(osso,o,[0,0,0]);return g}
+ pano(op){const t=new Tecido(this,op);this.panos.push(t);return t}
+ arma(tipo,i){this.gArma?.removeFromParent();const a=fazArma(tipo,i),g=this.gArma=new T.Group;g.add(a);this.tipoArma=tipo;this.infoArma=a.userData.info;const lado=tipo=='arco'?'left':'right',m=this.rep[lado+'Hand'],d=this.rep[lado+'MiddleProximal']??m;this.mao=this.liga(lado+'Hand',g);this.mao.position.set(-(d.x-m.x)*.86,-.03,.004);this.armaAlvo=new T.Quaternion;this.novaArma=true;return a.userData.info}
+ // direção desejada da arma (no corpo) para poses paradas; em combate ela segue a mão
+ poeArma(dt){if(!this.gArma)return;const tp=this.tipoArma,solto=this.estado=='pose'||this.estado=='mostra'||this.estado=='parado',D=solto&&DIR[tp];let desl=0;if(this.estado=='motor'){const mo=this.motor;this.raiz.getWorldQuaternion(qb);qa.copy(mo.arma).premultiply(qb);this.mao.getWorldQuaternion(qb).invert();this.gArma.quaternion.copy(qa.premultiply(qb));this.gArma.children[0].position.y=mo.x[DES];this.gArma.position.set(0,0,0);if(mo.solta>0){va.copy(mo.livre).applyMatrix4(this.raiz.matrixWorld);this.mao.worldToLocal(va);this.gArma.position.lerp(va,suave(mo.solta))}this.gArma.updateMatrixWorld(true);return}if(this.dirViva){this.raiz.getWorldQuaternion(qb);qa.copy(this.dirViva).premultiply(qb);this.mao.getWorldQuaternion(qb).invert();this.armaAlvo.copy(qa.premultiply(qb))}else if(D){const y=va.set(...D.y).normalize(),x=vb.set(...D.x),z=vc.crossVectors(x,y).normalize();x.crossVectors(y,z);mt.makeBasis(x,y,z);qa.setFromRotationMatrix(mt);this.raiz.getWorldQuaternion(qb);qa.premultiply(qb);this.mao.getWorldQuaternion(qb).invert();this.armaAlvo.copy(qa.premultiply(qb));desl=D.d||0}else this.armaAlvo.setFromEuler(eu.set(...(tp=='arco'?[0,-G*90,0]:[G*90,0,0])));
+  const k=this.novaArma?1:this.dirViva?clamp(.35+this.tc*8):1-Math.exp(-dt*14);this.novaArma=false;this.gArma.quaternion.slerp(this.armaAlvo,k);this.gArma.children[0].position.y=lerp(this.gArma.children[0].position.y,desl,k)}
+ dedos(lado,f,pol=f){const s=lado=='left'?1:-1;for(const d of['Index','Middle','Ring','Little'])for(const[j,k]of[['Proximal',.95],['Intermediate',1.15],['Distal',.8]]){const b=this.n[lado+d+j];if(b)b.rotation.set(0,(d=='Index'?-.06:d=='Little'?.1:0)*(1-f)*s,s*k*f*1.05*(d=='Index'?.92:1))}const p=[['ThumbMetacarpal',.25],['ThumbProximal',.5],['ThumbDistal',.6]];for(const[j,k]of p){const b=this.n[lado+j];if(b)b.rotation.set(k*pol*.5,s*k*pol,0)}}
+ toca(nome,{laco=false,vel=1,dur=.16,fim,ini=0,corte}={}){this.estado=nome;for(const b in this.pose)if(this.pose[b].isQuaternion)(this.de[b]??=new T.Quaternion).copy(this.pose[b]);for(const e of'xyz')this.de[e]=this.pose[e]||0;this.pose.x=this.pose.z=0;this.dirViva=null;this.mix=0;this.dur=dur;this.tc=ini;this.laco=laco;this.vel=vel;this.fim=fim;this.corte=corte??1}
+ // toca um golpe desenhado; aoEvento(nome, opções) recebe os eventos de efeito e rz é o avanço do corpo
+ golpeia(nome,{vel=VEL_ATAQUE,dur=.07,fim}={}){this.toca('golpe',{vel,dur,fim});this.golpe=GOLPES[nome];this.nomeGolpe=nome;this.iEv=0;this.rz=0;this.avanco=0;this.rastro=false}
+ // movimento desenhado em trilhas contínuas; desloca é o quanto o corpo andou neste quadro (no eixo do herói)
+ move(nome,op){this.motor??=DANCA[this.id]&&new Motor(this,DANCA[this.id]);this.estado='motor';this.dirViva=null;this.motor.toca(nome,op)}
+ emo(e,t=2){this.alvoRosto={[e]:1};this.tEmo=t}
+ solta(){this.vrm.springBoneManager?.reset();for(const p of this.panos)p.reinicia()}
+ passo(dt,cam){dt=Math.min(dt,.05);this.t+=dt;this.tc+=dt*(this.vel??1);const p=this.pose,h=this.id;
+  this.avanco=0;if(this.vulto>0)this.vulto-=dt;if(this.estado=='motor'){this.motor.passo(dt,p);this.mix=1;this.rastro=this.motor.o[RAS]>.5}else if(this.estado=='golpe'){const g=this.golpe,o=quadro(g,Math.min(this.tc,g.dur));resolve(this,o,p);this.avanco=o.rz-this.rz;this.rz=o.rz;this.rastro=!!o.r;while(this.iEv<g.k.length&&g.k[this.iEv].t<=this.tc){const ev=g.k[this.iEv++].ev;if(ev)for(let i=0;i<ev.length;i++)if(typeof ev[i]=='string')this.aoEvento?.(ev[i],typeof ev[i+1]=='object'?ev[i+1]:{},this)}if(this.tc>=g.dur){const f=this.fim;this.fim=null;this.rastro=false;f?.()}}
+  else if(this.estado=='pose'||this.estado=='mostra')posa(h,this.t,p,this.estado=='mostra');
+  else{leClipe(this.estado,this.tc,this.laco,p);afina(p,this.estado=='andar'||this.estado=='correr'?14:this.estado=='parado'?20:6);if(!this.laco&&this.tc>=anim.clipes[this.estado].t*this.corte){const f=this.fim;this.fim=null;f?.()}}
+  this.mix=Math.min(1,this.mix+dt/this.dur);const m=this.estado=='motor'?1:suave(this.mix);
+  for(const b in p){if(b.length<2)continue;const n=this.n[b];if(!n)continue;let q=p[b];if(m<1&&this.de[b]){qa.copy(this.de[b]).slerp(q,m);q.copy(qa)}n.quaternion.set(-q.x,q.y,-q.z,q.w)}
+  p.y=lerp(this.de.y||0,p.y||0,m);this.n.hips.position.copy(this.quadril);this.n.hips.position.y+=p.y*this.quadril.y;this.n.hips.position.x-=lerp(this.de.x||0,p.x||0,m);this.n.hips.position.z-=lerp(this.de.z||0,p.z||0,m);
+  // respiração e dedos
+  const r=this.estado=='motor'?0:Math.sin(this.t*1.7);if(this.n.chest)this.n.chest.rotation.x-=r*.012;if(this.n.upperChest)this.n.upperChest.rotation.x-=r*.01;
+  const esp=this.tipoArma=='arco';const md=this.maoD=lerp(this.maoD??1,this.gArma?.visible===false||this.palma?.1:1,1-Math.exp(-dt*(this.palma?12:26)));this.dedos('right',esp?.35:.98*md,esp?.3:.9*md);this.dedos('left',this.estado=='motor'?lerp(this.punho=lerp(this.punho??.3,this.motor.m?.punho??.3,1-Math.exp(-dt*8)),.95,this.motor.maos):esp?.98:this.estado=='pose'||this.estado=='mostra'?(POSES[h].mE??.3):this.tipoArma=='espadao'||this.estado=='golpe'&&(this.golpe.k[1].m!=null)?.9:.4);
+  // rosto
+  const ex=this.vrm.expressionManager;if(ex){this.pisca-=dt;const b=this.pisca<.14?Math.sin(clamp(this.pisca/.14)*Math.PI):0;if(this.pisca<0)this.pisca=1.8+Math.random()*3.5;this.tEmo=(this.tEmo||0)-dt;if(this.tEmo<0)this.alvoRosto={};const base=POSES[h]?.rosto??{};for(const e of['happy','angry','sad','relaxed','surprised','aa','oh']){const a=this.alvoRosto[e]??base[e]??0;this.rosto[e]=lerp(this.rosto[e]||0,a,1-Math.exp(-dt*10));ex.setValue(e,this.rosto[e])}ex.setValue('blinkLeft',this.pisco||0);ex.setValue('blink',(this.pisco?.001:1)*Math.max(this.olhos||0,b*(1-Math.max(this.rosto.happy||0,this.rosto.relaxed||0)*.7)));const bc=this.boca,vs=this.vis??={};for(const e of['aa','ih','ou','ee','oh']){vs[e]=lerp(vs[e]||0,bc?.[0]==e?bc[1]:0,1-Math.exp(-dt*24));if(vs[e]>.004||bc)ex.setValue(e,Math.max(vs[e],this.rosto[e]||0))}}
+  if(cam&&this.vrm.lookAt)this.vrm.lookAt.target=cam;
+  // ar: cabelo, saia e capa sentem a velocidade do corpo
+  if(dt>1e-4){const p=this.raiz.position;if(this.pAnt){va.copy(p).sub(this.pAnt).divideScalar(dt);if(va.length()>16)va.set(0,0,0);this.ar.lerp(va,1-Math.exp(-dt*7))}(this.pAnt??=V()).copy(p);const a=this.ar,l=Math.hypot(a.x,a.z);if(l>.4||this.ventou){this.ventou=l>.4;for(const f of this.fios){const k=f.k*l*(.8+.4*Math.sin(this.t*9+f.f));vb.set(-a.x/(l||1)*k,-Math.max(f.g,.02)+k*.25*Math.sin(this.t*7+f.f),-a.z/(l||1)*k);f.s.gravityPower=vb.length();f.s.gravityDir.copy(vb).normalize()}}}
+  if(this.estado=='motor'&&dt>1e-4)this.elastico(dt);this.vrm.update(dt);if(this.mechas.length)this.penteia(dt);this.raiz.updateMatrixWorld(true);this.poeArma(dt);for(const c of this.panos)c.passo(dt,this.t)}
+ // corpo de borracha: achata quando freia ou aterrissa, estica quando sobe ou dispara, e volta passando um pouco do ponto
+ elastico(dt){const E=this.el??={s:0,v:0,y:null,vy:0,m:V(),mv:V(),mp:null},y=this.n.hips.position.y;if(E.y==null){E.y=y;return}const vy=clamp((y-E.y)/dt,-9,9),ac=clamp((vy-E.vy)/dt,-90,90);E.y=y;E.vy=lerp(E.vy,vy,.6);const n=Math.ceil(dt*120),h=dt/n;for(let i=0;i<n;i++){E.v+=(-ac*.26-250*E.s-10.5*E.v)*h;const L=this.geleia?.2:.075;E.s=clamp(E.s+E.v*h,-L*.93,L)}const s=E.s,cs=this.vrm.scene;cs.scale.set(1-s*.52,1+s,1-s*.52);
+  // cena: o corpo também tomba feito gelatina, preso pelos pés; o topo chega atrasado e volta passando do ponto
+  if(this.geleia||E.kx||E.kz||E.wx||E.wz){for(const[k,w]of[['kx','wx'],['kz','wz']]){E[k]??=0;E[w]??=0;for(let i=0;i<n;i++){E[w]+=(-210*E[k]-9*E[w])*h;E[k]=clamp(E[k]+E[w]*h,-.24,.24)}if(!this.geleia&&Math.abs(E[k])+Math.abs(E[w])*.05<.002)E[k]=E[w]=0}cs.updateMatrix();cs.matrix.premultiply(mt.set(1,E.kx,0,0,0,1,0,0,0,E.kz,1,0,0,0,0,1));cs.matrixAutoUpdate=false;cs.matrixWorldNeedsUpdate=true}else cs.matrixAutoUpdate=true;
+  // mão livre: o punho chega depois do braço
+  const alvo=this.motor.maos>.02||(this.motor.m?.m2??0)?0:1,l=E.l=lerp(E.l??alvo,alvo,1-Math.exp(-dt*(alvo?5:14))),p=this.o.leftHand.getWorldPosition(va);this.raiz.worldToLocal(p);if(E.mp){vb.copy(p).sub(E.mp).divideScalar(dt);if(vb.length()>9)vb.setLength(9);const w=16;vc.copy(vb).sub(E.m).multiplyScalar(w*w).addScaledVector(E.mv,-1.1*w);E.mv.addScaledVector(vc,Math.min(dt,.02));E.m.addScaledVector(E.mv,Math.min(dt,.02));vb.copy(E.m).multiplyScalar(-.062*l);const g=vb.length();if(g>.55)vb.multiplyScalar(.55/g);
+   // leva a direção para o eixo do antebraço e gira a mão contra o movimento
+   this.o.leftLowerArm.getWorldQuaternion(qa).premultiply(this.raiz.getWorldQuaternion(qb).invert()).invert();vb.applyQuaternion(qa);const q=this.n.leftHand.quaternion;qa.setFromEuler(eu.set(0,vb.z,-vb.y));q.multiply(qa)}(E.mp??=V()).copy(p)}
+ impulso(k){if(this.el)this.el.v+=k}
+ // empurrão de slime: s estica (ou achata), x e z tombam o corpo
+ gel(s,x,z){const E=this.el;if(!E||!this.geleia)return;E.v+=s;E.wx=(E.wx||0)+x;E.wz=(E.wz||0)+z}
+ // pontas das mechas: atraso suave em dois estágios, sem balanço de volta
+ penteia(dt){const c=this.o.head,p=c.getWorldPosition(va),[f1,f2]=this.vm;if(dt>1e-4){if(this.pCab){vb.copy(p).sub(this.pCab).divideScalar(dt);if(vb.length()>18)vb.set(0,0,0);vb.multiplyScalar(-.75);vb.x+=.35*Math.sin(this.t*.8);vb.z+=.3*Math.sin(this.t*.63+1);vb.y=0;c.getWorldQuaternion(qa).invert();vb.applyQuaternion(qa);const l=Math.hypot(vb.x,vb.z);if(l>0){const m=8*Math.tanh(l/8)/l;vb.x*=m;vb.z*=m}const k=1-Math.exp(-dt*8);f1.lerp(vb,k);f2.lerp(f1,k)}(this.pCab??=V()).copy(p)}
+  for(const m of this.mechas)m.b.quaternion.copy(m.q).premultiply(qb.setFromEuler(eu.set(-f2.z*m.k*G,0,f2.x*m.k*G)))}
+ some(){this.raiz.removeFromParent()}
+}
+const olhoSo=ms=>ms.every(m=>/EYE|FACE_|FaceBrow|Eyelash|Eyeline/.test(m.name));
+/* ---------- poses desenhadas à mão (graus, corpo olhando para +Z, esquerda em +X) ---------- */
+const base={hips:[0,0,0],spine:[2,0,0],chest:[-3,0,0],head:[0,0,0],leftUpperArm:[0,0,-72],rightUpperArm:[0,0,72],leftLowerArm:[0,-14,0],rightLowerArm:[0,14,0],leftHand:[0,0,0],rightHand:[0,0,0],leftUpperLeg:[0,0,3],rightUpperLeg:[0,0,-3],leftLowerLeg:[0,0,0],rightLowerLeg:[0,0,0],leftFoot:[0,0,0],rightFoot:[0,0,0]};
+export const POSES={
+ aren:{rosto:{relaxed:.12},arma:[118,0,-14],mE:.75,o:{hips:[0,-10,2],spine:[1,4,-2],chest:[-4,6,-2],neck:[0,0,0],head:[2,4,3],rightUpperArm:[6,0,64],rightLowerArm:[0,16,0],leftUpperArm:[26,0,-46],leftLowerArm:[0,-32,-88],leftHand:[0,0,-14],leftUpperLeg:[-4,12,2],leftLowerLeg:[7,0,0],leftFoot:[-3,8,0],rightUpperLeg:[1,-6,-4]}},
+ dorian:{rosto:{},arma:[178,0,0],mE:.8,o:{hips:[0,8,-1],spine:[2,-3,1],chest:[-6,-5,1],head:[3,-3,-2],rightUpperArm:[-4,0,54],rightLowerArm:[0,132,-6],rightHand:[0,0,0],leftUpperArm:[28,0,-46],leftLowerArm:[0,-34,-86],leftHand:[0,0,-12],leftUpperLeg:[-3,10,8],rightUpperLeg:[1,-14,-8],leftLowerLeg:[4,0,0]}},
+ celina:{rosto:{relaxed:.35},arma:[0,0,0],mE:.18,o:{hips:[0,6,-2],spine:[2,-2,2],chest:[-3,-4,1],head:[3,-6,-5],rightUpperArm:[-14,0,60],rightLowerArm:[0,84,14],rightHand:[-4,0,0],leftUpperArm:[-24,0,-66],leftLowerArm:[0,-82,26],leftHand:[-20,0,10],leftUpperLeg:[-3,4,-1],leftLowerLeg:[9,0,0],leftFoot:[-4,6,0],rightUpperLeg:[0,-4,1]}},
+ nyra:{rosto:{},mE:.98,o:{hips:[0,14,3],spine:[0,-6,-3],chest:[-4,-6,-2],head:[1,-8,3],leftUpperArm:[-4,0,-58],leftLowerArm:[0,-18,0],leftHand:[0,0,0],rightUpperArm:[24,0,48],rightLowerArm:[0,30,88],rightHand:[0,0,12],leftUpperLeg:[-7,10,4],leftLowerLeg:[13,0,0],leftFoot:[-5,8,0],rightUpperLeg:[1,-8,-4]}},
+ akemi:{rosto:{relaxed:.1},arma:[62,0,-8],mE:.35,o:{hips:[0,-14,2],spine:[2,5,-1],chest:[-4,8,-1],head:[2,6,-2],rightUpperArm:[8,0,66],rightLowerArm:[0,20,0],leftUpperArm:[-26,0,-62],leftLowerArm:[0,-104,20],leftHand:[0,0,0],leftUpperLeg:[-4,8,3],leftLowerLeg:[8,0,0],rightUpperLeg:[2,-8,-4],leftFoot:[-3,6,0]}},
+ morgana:{rosto:{relaxed:.2},arma:[0,0,0],mE:.25,o:{hips:[0,10,-3],spine:[1,-4,3],chest:[-4,-7,2],head:[4,-4,6],rightUpperArm:[-10,0,52],rightLowerArm:[0,86,22],rightHand:[0,0,0],leftUpperArm:[-32,0,-60],leftLowerArm:[0,-112,30],leftHand:[0,0,34],leftUpperLeg:[-5,6,-2],leftLowerLeg:[11,0,0],leftFoot:[-4,6,0],rightUpperLeg:[0,-4,2]}},
+ lumi:{rosto:{happy:.4},mE:.15,o:{hips:[8,0,0],spine:[4,0,0],chest:[-6,0,0],head:[-6,0,4],leftUpperArm:[-30,0,-38],leftLowerArm:[0,-30,0],rightUpperArm:[-30,0,38],rightLowerArm:[0,30,0],leftUpperLeg:[-34,0,2],leftLowerLeg:[72,0,0],rightUpperLeg:[-12,0,-2],rightLowerLeg:[52,0,0]}}};
+function posa(id,t,out,mostra){const P=POSES[id].o,s=Math.sin(t*1.7),s2=Math.sin(t*.9+1);for(const b of[...Object.keys(base)]){const e=P[b]||base[b];let[x,y,z]=e;if(b=='hips')y+=s2*1.2;if(b=='spine')z+=s2*.8;if(b=='head'){x+=s*.8;y+=Math.sin(t*.5)*3}if(b.endsWith('UpperArm')){z+=(b[0]=='l'?1:-1)*s*.9}(out[b]??=new T.Quaternion).setFromEuler(eu.set(x*G,y*G,z*G))}out.y=-.006+s*.0015-(id=='nyra'||id=='celina'||id=='morgana'?.004:0);if(id=='lumi')out.y=0;return out}
+/* ---------- criação ---------- */
+export async function fazHeroi(id){await carregaAnim();const b=await baixa(id),g=await new Promise((r,j)=>L.parse(b.slice(0),'',r,j)),v=g.userData.vrm;const h=new Heroi(id,v);if(id=='morgana'){let m;v.scene.traverse(o=>{if(o.isSkinnedMesh&&/Tops/.test([].concat(o.material)[0].name))m=o});h.raiz.updateMatrixWorld(true);h.panos.push(h.saia=new Saia(h,m));const ms=[];v.scene.traverse(o=>{if(o.isSkinnedMesh&&/Body_00_SKIN|Tops|Shoes/.test([].concat(o.material)[0].name))ms.push(o)});h.poligonos=ms.reduce((s,o)=>s+arredonda(o),0)}TRAJES[id]?.(h);return h}
