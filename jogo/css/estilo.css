@@ -187,7 +187,7 @@ kbd{min-width:26px;text-align:center;font:italic 700 14px/1 var(--tit);padding:3
 .cfg{padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,38%) 86px;align-items:center;gap:14px;min-height:44px;font-size:17px;font-weight:700;color:#f0e8f8;text-align:left;width:100%}.cfg>b{font:italic 700 20px/1 var(--tit);text-align:right;color:#fff}
 .regua{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:none;cursor:pointer}.regua::-webkit-slider-runnable-track{height:9px;background:linear-gradient(90deg,var(--roxo) var(--p,0%),#43365a var(--p,0%))}.regua::-moz-range-track{height:9px;background:linear-gradient(90deg,var(--roxo) var(--p,0%),#43365a var(--p,0%))}.regua::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:24px;margin-top:-7.5px;background:#fff;transform:skewX(-14deg)}.regua::-moz-range-thumb{width:13px;height:24px;border:0;border-radius:0;background:#fff;transform:skewX(-14deg)}
 .chave>i{justify-self:end;position:relative;width:58px;height:26px;background:#43365a;transform:skewX(-14deg);transition:background .15s}.chave>i i{position:absolute;left:4px;top:4px;width:22px;height:18px;background:#fff;transition:transform .18s cubic-bezier(.12,.9,.25,1)}.chave[aria-checked=true]>i{background:var(--roxo)}.chave[aria-checked=true]>i i{transform:translateX(28px)}.chave:hover{color:#fff}.chave:hover>i{box-shadow:0 0 0 2px var(--lil)}
-.teclas{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}.teclas .cfg{grid-template-columns:minmax(0,1fr) auto;min-height:42px;padding:4px 10px 4px 14px;font-size:16px;line-height:1.15;background:#2b2039;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}.teclas .cfg:hover{background:#4c2380}.teclas [aria-pressed=true]{background:var(--roxo)}.teclas kbd{font-size:16px;padding:4px 9px}
+.teclas{display:grid;gap:4px}.teclas .cfg{grid-template-columns:minmax(0,1fr) 96px 96px;gap:6px;min-height:42px;padding:4px 12px 4px 16px;font-size:16px;line-height:1.15;background:#2b2039;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}.teclas .cfg button{min-height:32px;padding:4px 6px;font:italic 700 16px/1 var(--tit);text-align:center;white-space:nowrap;background:var(--branco);color:var(--preto);clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}.teclas .cfg button.vazia{background:#43365a;color:#cbbbe0}.teclas .cfg button:hover{background:var(--lil);color:var(--preto)}.teclas .cfg button[aria-pressed=true]{background:var(--roxo);color:#fff}
 .fimcfg{margin-top:auto;padding-top:14px}
 /* ---------- câmera travada ---------- */
 #trava{position:fixed;right:max(20px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));font-size:18px}#trava[aria-pressed=true]{background:var(--roxo)}.toque:not(.mouse) #trava{display:none}
@@ -215,6 +215,13 @@ body.kael{--roxo:#e0182f;--fundo:#7a0a18;--lil:#ffb3a8}.kael .rosto{background:l
 .acoes .folego .carga{opacity:1;background:conic-gradient(#e6ecff calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}.acoes .pouco .carga{background:conic-gradient(#ff4a56 calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}
 [data-onde=bot] .logo{font-size:min(5vw,10vh,84px)}[data-onde=bot] .op b{font-size:min(3.4vw,7vh,54px)}
 
+/* esquiva: três cargas em cima do botão, e o anel é a próxima voltando */
+.acoes .pips{position:absolute;top:-15px;left:50%;transform:translateX(-50%);display:flex;gap:4px}.acoes .pips i{width:11px;height:8px;background:rgba(12,8,18,.75);box-shadow:0 0 0 1.5px rgba(255,255,255,.55);transform:skewX(-14deg)}.acoes .pips .ok{background:#fff;box-shadow:0 0 0 1.5px #fff,0 0 8px var(--roxo)}
+.acoes .volta .carga{opacity:1;background:conic-gradient(#fff calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}.acoes .volta{box-shadow:0 6px 16px rgba(12,4,30,.4)}.acoes .vazia svg{opacity:.35}
+/* a altura não muda quando o texto troca, senão a casa foge do clique */
+.instr{min-height:4.5em}
+kbd.sem,#dica>span:has(>kbd.sem:only-of-type){display:none}
+
 /* ---------- Tomoe: papel branco, tinta preta e o carmim do cabelo ----------
    --roxo aqui é marfim, então tudo que era letra branca em cima do roxo vira letra escura; o carmim (--rubi) marca o detalhe */
 body.ronin{--rubi:#d3142f;--preto:#130d0f;--chumbo:#2a2023;--roxo:#f4ede6;--fundo:#b9aaa2;--lil:#f0cfc8;--mudo:#c4b7b3}
@@ -230,6 +237,7 @@ body.ronin{--rubi:#d3142f;--preto:#130d0f;--chumbo:#2a2023;--roxo:#f4ede6;--fund
 .ronin #barra::-webkit-slider-runnable-track,.ronin .regua::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--roxo) var(--p,0%),#4d4043 var(--p,0%))}.ronin #barra::-moz-range-track,.ronin .regua::-moz-range-track{background:linear-gradient(90deg,var(--roxo) var(--p,0%),#4d4043 var(--p,0%))}
 .ronin #barra::-webkit-slider-thumb,.ronin .regua::-webkit-slider-thumb{background:var(--rubi)}.ronin #barra::-moz-range-thumb,.ronin .regua::-moz-range-thumb{background:var(--rubi)}
 .ronin .chave>i{background:#4d4043}.ronin .chave[aria-checked=true]>i{background:var(--rubi)}
+.ronin .teclas .cfg button.vazia:not(:hover){background:#4d4043;color:#e3d6d0}
 /* botões de golpe */
 .ronin .acoes .ativo,.ronin .acoes button:hover{background:#4a1f26}.ronin .acoes button:active{background:#fff}
 .ronin .acoes .m{background:linear-gradient(150deg,#fff,#d9cac1);color:var(--preto)}.ronin .acoes .m::before{background:conic-gradient(var(--rubi) calc(var(--p)*360deg),transparent 0)}

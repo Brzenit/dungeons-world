@@ -217,6 +217,13 @@ M.chegada={dur:10.6,extra(t,o,I){const s=anda_(t);o[I.p+1]=s;if(t>T2)return;cons
  {t:8.8,h:-.17,q:[7,-22,0],R:[-.62,-.56,.26],d:az(-80,-28),f:'=',...LARGO},{t:9.05,D:[-.17,.07,Z-.18,-34,14]},{t:9.3,h:-.05,q:[2,0,0],s:[2,-2,0],c:[-1,-6,0],D:[-.13,0,Z-.02,-18,0],E:[.19,0,Z+.3,12,0]},{t:9.5,E:[.18,.04,Z+.2,16,8]},
  {...M.vitrine.k[0],t:9.75,...pe([.17,0,.13,20,0],[-.13,0,-.02,-18,0])},{...M.vitrine.k[0],t:10.6,h:-.024,n:[4,0,-1],...pe([.17,0,.13,20,0],[-.13,0,-.02,-18,0])}]}}
 
+/* ---------- defesa: a lâmina atravessada na frente do rosto, as duas mãos no cabo e os cotovelos junto do corpo ---------- */
+{const X={y:0,h:-.21,q:[7,-20,0],s:[5,-2,0],c:[3,6,0],n:[4,8,0],R:[-.3,-.28,.56],L:[.0,-.4,.52],m:1,k:.12,g:0,d:az(74,38),f:[0,.25,1],E:[.17,0,.3,12,0],D:[-.2,0,-.36,-54,0],r:0,w:0,b:0,o:[.6,.6]};
+M.defesa={laco:1,dur:2.6,k:[{t:0,...X},{t:1.3,h:-.225,q:[8,-19,0],R:[-.3,-.3,.555]}]};
+// aparada: a katana pende de um braço só, a ponta quase no chão, e a outra mão vai à testa
+const Z={h:-.17,q:[9,-12,7],s:[8,-4,4],c:[6,-4,5],n:[18,10,14],R:[-.42,-.72,.2],L:[.12,.36,.4],m:0,g:0,d:az(-34,-36),f:[0,-1,.2],E:[.14,0,.24,16,0],D:[-.16,0,-.26,-46,0],y:0,r:0,w:0,b:0,o:[.6,.5]};
+M.tonto={laco:1,dur:1.5,k:[{t:0,...Z},{t:.38,hx:.045,q:[13,-4,0],c:[9,4,-2],n:[23,-4,0]},{t:.75,hx:.015,q:[8,6,-7],s:[7,4,-4],c:[5,8,-6],n:[15,-12,-15],L:[.16,.33,.4]},{t:1.12,hx:-.035,q:[12,-4,0],c:[9,2,2],n:[22,2,2]}]}}
+
 // chao = clique, ar = pular e clicar, dash = esquivar e clicar
 export const COMBOS={chao:['golpe1','golpe2','golpe3','golpe4','golpe5'],ar:['golpear1','golpear2','golpear3'],dash:['golpedash1','golpedash2','golpedash3']};
 export const MOVIMENTOS=Object.fromEntries(Object.entries(M).map(([n,d])=>[n,new Movimento(d)]));

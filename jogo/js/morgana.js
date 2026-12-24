@@ -154,8 +154,14 @@ M.chegada={dur:15.2,liga:15,punho:.4,saltos:[[5.66,6.36,.95]],k:[
  {t:10.6,...PV},{t:10.8,R:[-.7,-.4,.24],d:[-.2,1,-.16],f:[.8,0,.6],g:-.1,q:[7,8,-4],s:[5,-3,4],c:[3,-5,3],n:[-2,2,6],h:-.03,hx:-.02,L:[.3,-.2,.5]},{t:11.7,q:[8,6,-4],n:[-3,-2,3],L:[.24,-.06,.46],c:[4,-3,3]},{t:12.6,n:[0,4,9],q:[8,9,-5]},{t:13.3,n:[1,2,7]},
  {t:13.75,n:[5,1,13],q:[6,7,-6],s:[4,-2,5],h:-.036},{t:14.3,n:[1,0,10],h:-.02},{t:14.8,n:[1,0,8],q:[5,8,-4],R:[-.7,-.4,.24],d:[-.2,1,-.16],f:[.8,0,.6],g:-.1},
  {t:15.2,y:720,h:-.012,hx:-.02,q:[0,10,-3],s:[1,-4,3],c:[-4,-7,2],n:[2,0,5],...PV,R:[-.42,-.42,.42],L:[.52,.06,.42],w:-1080,o:[.35,.4],E:[.1,0,.07,20,0],D:[-.075,0,-.03,-12,0]}]}}
+/* ---------- defesa: o cabo atravessado na frente, as duas mãos nele, e a lâmina por cima dela ---------- */
+{const X={y:0,h:-.2,q:[8,-18,0],s:[6,-4,0],c:[2,8,0],n:[4,8,0],R:[-.34,-.3,.5],L:[.3,.1,.5],m:1,k:.42,g:0,d:[.6,.8,.06],f:[0,.2,1],E:[.14,0,.32,12,0],D:[-.17,0,-.34,-52,0],r:0,w:0,b:0,o:[.6,.6]};
+M.defesa={laco:1,dur:2.6,k:[{t:0,...X},{t:1.3,h:-.215,q:[9,-17,0],R:[-.34,-.32,.5]}]};
+// aparada: a foice pende de um braço só e a outra mão vai à testa
+const Z={h:-.16,q:[8,-12,7],s:[8,-4,4],c:[6,-4,5],n:[18,10,14],R:[-.5,-.66,.16],L:[.12,.36,.4],m:0,g:0,d:az(-70,-26),f:[0,1,.2],E:[.13,0,.24,16,0],D:[-.15,0,-.24,-44,0],y:0,r:0,w:0,b:0,o:[.6,.5]};
+M.tonto={laco:1,dur:1.5,k:[{t:0,...Z},{t:.38,hx:.04,q:[12,-4,0],c:[9,4,-2],n:[23,-4,0]},{t:.75,hx:.015,q:[7,6,-7],s:[7,4,-4],c:[5,8,-6],n:[15,-12,-15],L:[.16,.33,.4]},{t:1.12,hx:-.03,q:[11,-4,0],c:[9,2,2],n:[22,2,2]}]}}
 export const COMBO=['golpe1','golpe2','golpe3','golpe4','golpe5'];
 // padrão do jogo: todo personagem tem três combos. chao = clique, ar = pular e clicar, dash = esquivar e clicar
 export const COMBOS={chao:COMBO,ar:['golpear1','golpear2','golpear3'],dash:['golpedash1','golpedash2','golpedash3']};
-export const MOVIMENTOS=Object.fromEntries(Object.entries(M).map(([n,d])=>[n,new Movimento(/golpe|guarda|poder|esquiva|dano|pular/.test(n)?{larga:1.65,baixa:.045,...d}:d)]));
+export const MOVIMENTOS=Object.fromEntries(Object.entries(M).map(([n,d])=>[n,new Movimento(/golpe|guarda|poder|esquiva|dano|pular|defesa|tonto/.test(n)?{larga:1.65,baixa:.045,...d}:d)]));
 {const giro={alc:2.35,ab:9},cravada={corte:{alc:2.35,ab:.7},impacto:{alc:1.75,ab:9,fr:1.35}},roda={alc:2.05,ab:.95};poeAreas(MOVIMENTOS,{golpe1:{alc:2.35,ab:1.8},golpe2:{alc:2.35,ab:1.6},golpe3:giro,golpe4:roda,golpe5:cravada,golpear1:giro,golpear2:roda,golpear3:cravada,golpeperto:giro,poder:{impacto:{alc:2.2,ab:9,fr:1.5}}})}
