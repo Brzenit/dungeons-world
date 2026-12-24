@@ -181,7 +181,7 @@ kbd{min-width:26px;text-align:center;font:italic 700 14px/1 var(--tit);padding:3
 #fps{position:fixed;right:22px;top:76px;z-index:6;font:italic 700 16px/1 var(--tit);color:#fff;text-shadow:0 0 5px #1a0b33;pointer-events:none}.menu #fps{right:auto;left:20px;top:auto;bottom:16px}
 .semleg #fala{display:none}
 #nova{position:absolute;left:max(5vw,40px);bottom:46px;display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px;color:var(--mudo)}#nova button{padding:6px 16px;font:italic 700 17px/1.1 var(--tit);color:#fff;background:#33264a;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}#nova button:hover{background:#4c2380}#nova.tem{color:#fff}#nova.tem button{background:var(--roxo);font-size:21px;padding:9px 22px}#nova.tem button:hover{background:#fff;color:var(--preto)}
-.op[aria-disabled=true]{cursor:default}.op[aria-disabled=true] b{opacity:.45}.instalado #amigo{display:none}.instalado .ini{padding-bottom:64px;gap:clamp(16px,3.4vh,44px)}.instalado .ini .logo{font-size:min(8.2vw,15.5vh,150px)}.instalado .op.volta{margin-top:2px}
+.instalado .ini{padding-bottom:64px;gap:clamp(16px,3.4vh,44px)}.instalado .ini .logo{font-size:min(8.2vw,15.5vh,150px)}.instalado .op.volta{margin-top:2px}
 /* ---------- configurações ---------- */
 [data-aba=config] #painel h1{font-size:clamp(40px,4vw,62px)}
 .cfg{padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,38%) 86px;align-items:center;gap:14px;min-height:44px;font-size:17px;font-weight:700;color:#f0e8f8;text-align:left;width:100%}.cfg>b{font:italic 700 20px/1 var(--tit);text-align:right;color:#fff}
@@ -192,3 +192,9 @@ kbd{min-width:26px;text-align:center;font:italic 700 14px/1 var(--tit);padding:3
 /* ---------- câmera travada ---------- */
 #trava{position:fixed;right:max(20px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));font-size:18px}#trava[aria-pressed=true]{background:var(--roxo)}.toque:not(.mouse) #trava{display:none}
 .travada #tela,.travada #tela:active,.travada #ui{cursor:none}.travada #ui *{pointer-events:none}
+/* ---------- sala por código, no jogo instalado ---------- */
+#sala .porta,#sala .senha{display:none}#sala.app ol,#sala.app .nt{display:none}#sala.escolhe .porta,#sala.criada .senha{display:grid;gap:14px;margin-bottom:16px}#sala.app .st{min-height:0}#sala.erro .st{color:#ffb0a8}
+#criaSala,#entraSala button,#copia{min-height:50px;padding:0 22px;font:italic 900 24px/1 var(--tit);color:#fff;background:var(--roxo);clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}#criaSala:hover,#entraSala button:hover,#copia:hover{background:#fff;color:var(--preto)}
+#entraSala label{display:block;margin-bottom:8px;font-weight:700;font-size:16px}#entraSala div{display:flex;gap:8px}#entraSala button,#copia{background:#4c2380}#codigo{flex:1;min-height:50px;padding:0 16px;border:0;background:#fff;color:var(--preto);font:italic 900 28px/1 var(--tit);letter-spacing:.12em;text-transform:uppercase;user-select:text;-webkit-user-select:text}#codigo::placeholder{color:#a99bb8}
+#sala.criada .senha{grid-template-columns:1fr auto;align-items:center}.senha output{font:italic 900 62px/1 var(--tit);letter-spacing:.08em;color:#fff;user-select:text;-webkit-user-select:text}.senha p{grid-column:1/-1;font-size:15px;line-height:1.45;color:#e6daf4}
+#sala:not([hidden])~#dica{display:none}

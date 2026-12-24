@@ -71,7 +71,7 @@ class Amiga{
 }
 /* ---------- a luta ---------- */
 export class Versus extends Duelo{
- constructor(j){super(j,true);this.rede=new Rede;this.est='fora';this.ela=new Lutador(VIDA);this.ele=new Lutador(VIDA);this.relogio=0;this.tEnvio=0;this.idade=0;this.zeraPar()}
+ constructor(j,rede=new Rede){super(j,true);this.rede=rede;this.est='fora';this.ela=new Lutador(VIDA);this.ele=new Lutador(VIDA);this.relogio=0;this.tEnvio=0;this.idade=0;this.zeraPar()}
  zeraPar(){this.par='';this.dele=null;this.m=0;this.p=0;this.p2=0;this.seq=1;this.res=[];this.nRes=0;this.vistos=0;this.sumiu=0;this.tE=0;this.rodada=this.pronto=-1;this.longe=false;this.lua=null}
  get cfg(){return{nome:'Amigo',vida:VIDA}}
  get viva(){return this.on&&this.est=='luta'}

@@ -18,7 +18,10 @@
  <button id="amigo" class="corte" aria-pressed="false"><b>1x1</b><kbd data-k="KeyV">V</kbd></button>
  <button id="trava" class="corte" aria-pressed="false"><b>Travar câmera</b><kbd data-k="KeyP">P</kbd></button>
  <button id="ritmo" class="corte" hidden></button>
- <section id="sala" hidden aria-labelledby="salat"><h2 id="salat">1x1 com amigo</h2><p class="st" role="status"></p><ol><li>Abra o botão Compartilhar desta página e convide a conta Claude do seu amigo.</li><li>Ele abre o mesmo link, já com a conta dele, e aperta <kbd>V</kbd>.</li></ol><p class="nt">Enquanto espera, pode treinar à vontade. A luta começa sozinha.</p><button id="salax">Cancelar</button></section>
+ <section id="sala" hidden aria-labelledby="salat"><h2 id="salat">1x1 com amigo</h2><p class="st" role="status"></p>
+  <div class="porta"><button id="criaSala">Criar sala</button><form id="entraSala"><label for="codigo">Seu amigo já criou? Digite o código</label><div><input id="codigo" maxlength="8" autocomplete="off" spellcheck="false" placeholder="ABC23"><button>Entrar</button></div></form></div>
+  <div class="senha"><output></output><button id="copia">Copiar</button><p>Mande este código para o seu amigo. No jogo dele: Jogar, 1x1 com amigo, e digitar o código. A luta começa sozinha.</p></div>
+  <ol><li>Abra o botão Compartilhar desta página e convide a conta Claude do seu amigo.</li><li>Ele abre o mesmo link, já com a conta dele, e aperta <kbd>V</kbd>.</li></ol><p class="nt">Enquanto espera, pode treinar à vontade. A luta começa sozinha.</p><button id="salax">Cancelar</button></section>
  <p id="numerao" aria-live="assertive"></p>
  <section id="rival" hidden aria-label="Vida do boneco"><p><b>Espantalho</b><i></i></p><div class="hp"><i class="perda"></i><i class="v"></i></div><div class="carga" aria-hidden="true"><i></i></div></section>
  <p id="lance" aria-live="polite"><b></b><span></span></p>

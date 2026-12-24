@@ -43,6 +43,9 @@ jobs:
       - name: Abrir o jogo instalado e jogar um pouco
         shell: bash
         run: node ferramentas/confere.js "$EXE"
+      - name: Lutar 1x1 entre dois jogos, por código de sala
+        shell: bash
+        run: node ferramentas/confere1x1.js "$EXE"
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: imagens-do-teste, path: conferido*.png, if-no-files-found: ignore}
