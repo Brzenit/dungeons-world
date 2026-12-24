@@ -43,13 +43,15 @@ jobs:
       - name: Abrir o jogo instalado e jogar um pouco
         shell: bash
         run: node ferramentas/confere.js "$EXE"
+      - name: Liberar a versão
+        if: steps.v.outputs.nova == 'sim'
+        shell: bash
+        run: gh release create "${{ steps.v.outputs.v }}" saida/Instalar-Dungeons-World.exe saida/Instalar-Dungeons-World.exe.blockmap saida/latest.yml --target "$GITHUB_SHA" --title "Dungeons World ${{ steps.v.outputs.v }}" --notes-file NOVIDADES.md
+      # depois de liberar: usa o servidor de salas de verdade, que pode estar fora do ar sem culpa do jogo
       - name: Lutar 1x1 entre dois jogos, por código de sala
+        timeout-minutes: 8
         shell: bash
         run: node ferramentas/confere1x1.js "$EXE"
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: imagens-do-teste, path: conferido*.png, if-no-files-found: ignore}
-      - name: Liberar a versão
-        if: steps.v.outputs.nova == 'sim'
-        shell: bash
-        run: gh release create "${{ steps.v.outputs.v }}" saida/Instalar-Dungeons-World.exe saida/Instalar-Dungeons-World.exe.blockmap saida/latest.yml --target "$GITHUB_SHA" --title "Dungeons World ${{ steps.v.outputs.v }}" --notes-file NOVIDADES.md
