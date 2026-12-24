@@ -209,3 +209,8 @@ body.kael{--roxo:#e0182f;--fundo:#7a0a18;--lil:#ffb3a8}.kael .rosto{background:l
 .op.quem{grid-template-columns:auto 1fr;column-gap:16px;align-items:center}.op.quem img{grid-row:1/3;width:min(11vh,92px);aspect-ratio:1;object-fit:cover;object-position:50% 12%;background:linear-gradient(160deg,var(--roxo),#1b1426);clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%)}.op.quem b{align-self:end}.op.quem span{align-self:start;margin-top:0}.op.quem[aria-pressed=true] img{box-shadow:inset 0 -5px #fff}
 .trocando #opcoes,.trocando #painel{opacity:.55;pointer-events:none;transition:opacity .15s}
 @media(prefers-reduced-motion:reduce){.feridas.cheia .on{animation:none}}
+
+/* defesa do Kael: fôlego em volta do botão e número aparado */
+#numeros .def{color:#e6ecff;-webkit-text-stroke-color:#1a2140}.auras .d{color:#dfe6ff}
+.acoes .folego .carga{opacity:1;background:conic-gradient(#e6ecff calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}.acoes .pouco .carga{background:conic-gradient(#ff4a56 calc(var(--c,0)*360deg),rgba(255,255,255,.18) 0)}
+[data-onde=bot] .logo{font-size:min(5vw,10vh,84px)}[data-onde=bot] .op b{font-size:min(3.4vw,7vh,54px)}

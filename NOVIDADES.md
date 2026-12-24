@@ -1,13 +1,12 @@
-**Personagem novo: Kael, o Carrasco Sem Rei**
+**Kael refeito e 1x1 contra bot**
 
-- **Armadura e espadão:** ele bate pesado e tem mais vida que a Morgana (15.900 contra 12.700)
-- **Sangramento:** cada corte abre uma ferida, até cinco. O golpe final em quem já tem as cinco causa **Hemorragia**: dano grande e um pouco de cura para ele
-- **Ultimate Veredito Final:** uma lâmina do tamanho de uma torre cai na linha do inimigo
-- Três combos próprios (chão, ar e dash), ataque de perto, ataque de longe, investida no Shift, três espadas e voz
+- **Visual novo do Kael:** armadura fina colada no corpo, capuz, gola alta e sobretudo rasgado com forro vermelho. A voz ficou mais grossa
+- **Combos novos:** sem giro. Machadada, chute no peito, corte de baixo para cima, estocada e a Guilhotina. O combo do ar também mudou
+- **Defesa no lugar da esquiva (só o Kael):** segure **Q** e a espada segura 80% do dano, até o fôlego acabar. Levantou em cima da hora, não leva nada: clique para o contra-ataque. Clicar defendendo começa o combo da defesa
+- **Mais tanque:** vida de 15.900 para 19.800, mais dano, golpes um pouco mais lentos, e corte comum não interrompe mais o ataque dele no 1x1
+- **1x1 contra bot:** escolha enfrentar a **Morgana** ou o **Kael**, em três dificuldades. Melhor de 3, como no 1x1 com amigo. Fica em **Jogar**, na tela inicial
 
-Para jogar com ele: **Personagens** na tela inicial, ou a aba **Personagem** no menu. No 1x1 cada um escolhe o seu.
-
-Para jogar 1x1, os dois precisam estar na mesma versão.
+Para jogar 1x1 com amigo, os dois precisam estar na mesma versão.
 
 O jogo procura versão nova quando abre e baixa sozinho. Clique em **Atualizar agora** na tela inicial ou apenas feche o jogo.
 

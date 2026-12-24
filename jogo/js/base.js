@@ -31,3 +31,5 @@ export const facetas=(cor)=>{const k=C(cor),c=C('#fff');let n=0;return(x,y,z,i)=
 let mb;export function halo(cor,t=.3,op=.8){if(!mb){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ffffff80');g.addColorStop(1,'#fff0');x.fillStyle=g;x.fillRect(0,0,64,64);mb=new T.CanvasTexture(c)}const s=new T.Sprite(new T.SpriteMaterial({map:mb,color:cor,blending:T.AdditiveBlending,depthWrite:false,opacity:op,transparent:true}));s.scale.setScalar(t);return s}
 // regra do jogo: todo ataque, de qualquer personagem, toca nesta velocidade (Motor.toca e Heroi.golpeia)
 export const VEL_ATAQUE=1.5;
+// quem é pesado bate um pouco mais devagar que o resto
+export const PESADO={kael:.86};
